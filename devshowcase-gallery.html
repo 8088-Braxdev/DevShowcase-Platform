@@ -534,6 +534,12 @@
       transform: scale(1.3);
     }
 
+    .reaction-btn:disabled,
+    .comment-submit:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
     .reaction-btn.rx-like.reacted {
       background: rgba(77, 148, 255, 0.1);
       border-color: rgba(77, 148, 255, 0.35);
@@ -1093,6 +1099,7 @@
       .modal-section-label { font-size: 0.8rem; }
     }
   </style>
+  <script src="/assets/js/error-monitor.js"></script>
 </head>
 
 <body>
@@ -1200,7 +1207,7 @@
             </div>
             <textarea class="comment-textarea" id="commentText"
               placeholder="Share your thoughts on this project..."></textarea>
-            <button class="comment-submit" onclick="submitComment()">Post Comment</button>
+            <button class="comment-submit" id="commentSubmitBtn" onclick="submitComment()">Post Comment</button>
           </div>
         </div>
       </div>
@@ -1224,6 +1231,7 @@
     let currentProjectId = null;
     let userReactions = {}; // Tutaload live kutoka Supabase sasa hivi!
     let currentUserId = 'anonymous_user'; // Default kama hajalogin
+    let isCommentBusy = false;
 
 
     // ================================================
@@ -1403,31 +1411,38 @@
     }
 
     async function react(projectId, field, btn) {
+      if (btn.disabled) return;
       const reactionKey = field === 'likes' ? 'like' : field; // 'like', 'fire', 'clap'
       const project = allProjects.find(p => p.id === projectId);
       if (!project) return;
 
-      const span = btn.querySelector('span');
-      const isGuest = String(currentUserId).startsWith('anon_');
-      const { data, error } = await _supabase.rpc('toggle_reaction', {
-        p_id: projectId,
-        p_type: field,
-        p_anon_id: isGuest ? currentUserId : null
-      });
+      btn.disabled = true;
+      try {
+        const span = btn.querySelector('span');
+        const isGuest = String(currentUserId).startsWith('anon_');
+        const { data, error } = await _supabase.rpc('toggle_reaction', {
+          p_id: projectId,
+          p_type: field,
+          p_anon_id: isGuest ? currentUserId : null
+        });
 
-      if (error || !data) {
-        console.error('Reaction failed:', error?.message);
-        showToast('Reaction failed. Try again!');
-        return;
+        if (error || !data) {
+          console.error('Reaction failed:', error?.message);
+          const limited = /rate limit|too many/i.test(error?.message || '');
+          showToast(limited ? 'You are reacting too fast. Wait a minute and try again.' : 'Reaction failed. Try again!');
+          return;
+        }
+
+        project[field] = data.count ?? project[field];
+        if (!userReactions[projectId]) userReactions[projectId] = {};
+        userReactions[projectId][reactionKey] = !!data.reacted;
+        btn.classList.toggle('reacted', !!data.reacted);
+        if (span) span.textContent = project[field];
+        if (navigator.vibrate) navigator.vibrate(30);
+        updateStats();
+      } finally {
+        btn.disabled = false;
       }
-
-      project[field] = data.count ?? project[field];
-      if (!userReactions[projectId]) userReactions[projectId] = {};
-      userReactions[projectId][reactionKey] = !!data.reacted;
-      btn.classList.toggle('reacted', !!data.reacted);
-      if (span) span.textContent = project[field];
-      if (navigator.vibrate) navigator.vibrate(30);
-      updateStats();
     }
 
 
@@ -1631,6 +1646,7 @@
     }
 
     async function submitComment() {
+      if (isCommentBusy) return;
       const name = document.getElementById('commenterName').value.trim();
       const role = document.getElementById('commenterRole').value.trim();
       const text = document.getElementById('commentText').value.trim();
@@ -1641,13 +1657,23 @@
       }
       if (!currentProjectId) return;
 
-      const { error } = await _supabase
-        .from('showcase_comments')
-        .insert({ project_id: currentProjectId, commenter_name: name, commenter_role: role, comment_text: text });
+      const btn = document.getElementById('commentSubmitBtn');
+      isCommentBusy = true;
+      if (btn) btn.disabled = true;
+      let error = null;
+      try {
+        ({ error } = await _supabase
+          .from('showcase_comments')
+          .insert({ project_id: currentProjectId, commenter_name: name, commenter_role: role, comment_text: text }));
+      } finally {
+        isCommentBusy = false;
+        if (btn) btn.disabled = false;
+      }
 
       if (error) {
         console.error('Comment failed:', error.message);
-        showToast('Failed to post comment. Try again!', 'error');
+        const limited = /rate limit|too many/i.test(error.message || '');
+        showToast(limited ? 'You are commenting too fast. Wait a few minutes and try again.' : 'Failed to post comment. Try again!', 'error');
         return;
       }
 

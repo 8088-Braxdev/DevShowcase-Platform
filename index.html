@@ -42,6 +42,8 @@
   <link rel="shortcut icon" href="./favicon.png" type="image/x-icon" />
   <meta name="theme-color" content="#0A0A0C" />
   <meta name="color-scheme" content="dark" />
+  <!-- Cloudflare Turnstile public site key. Leave empty until the widget is ready. -->
+  <meta name="turnstile-site-key" content="" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
@@ -1069,6 +1071,19 @@
     }
 
     /* SUBMIT BTN */
+    .captcha-box {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      max-width: 300px;
+      min-height: 65px;
+      margin: 0 auto 14px;
+    }
+
+    .captcha-box[hidden] {
+      display: none;
+    }
+
     .auth-submit {
       width: 100%;
       padding: 13px;
@@ -1460,6 +1475,7 @@
       }
     }
   </style>
+  <script src="/assets/js/error-monitor.js"></script>
 </head>
 
 <body>
@@ -1758,6 +1774,7 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
                 text-decoration: none;
               ">Forgot Password?</a>
         </div>
+        <div class="captcha-box" id="captchaLogin" hidden></div>
         <button class="auth-submit" id="authSubmitBtn" onclick="submitAuth()">
           <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In
         </button>
@@ -1844,6 +1861,7 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
               </div>
             </div>
           </div>
+          <div class="captcha-box" id="captchaSignup" hidden></div>
           <div style="display:flex;gap:10px;">
             <button class="auth-submit" onclick="goStep1()"
               style="background:var(--glass);border:1px solid var(--border2);color:var(--muted2);box-shadow:none;flex:0 0 auto;width:44px;padding:0;">
@@ -1899,6 +1917,7 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
           </button>
         </div>
       </div>
+      <div class="captcha-box" id="captchaReset" hidden></div>
       <button class="auth-submit" onclick="doReset()">
         <i class="fa-solid fa-key"></i> Update Password
       </button>
@@ -1911,6 +1930,83 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
   const SUPABASE_URL = "https://embhkmxkuprdjkspsdii.supabase.co";
   const SUPABASE_KEY = "sb_publishable_B9vhC35VSzJ3VskrtSETYw_ueSS6p1e";
   const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  // ================================================
+  // CAPTCHA (Cloudflare Turnstile + Supabase Auth)
+  // Add the public site key to <meta name="turnstile-site-key">, deploy, then
+  // enable CAPTCHA with the secret key in Supabase Auth settings.
+  // ================================================
+  const TURNSTILE_SITE_KEY = (document.querySelector('meta[name="turnstile-site-key"]')?.content || "").trim();
+  const captchaTokens = { login: "", signup: "", reset: "" };
+  const captchaWidgets = {};
+  let turnstileLoading = null;
+
+  function loadTurnstile() {
+    if (!TURNSTILE_SITE_KEY || window.turnstile) return Promise.resolve();
+    if (turnstileLoading) return turnstileLoading;
+    turnstileLoading = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      script.defer = true;
+      script.onload = resolve;
+      script.onerror = () => {
+        turnstileLoading = null;
+        reject(new Error("Turnstile failed to load"));
+      };
+      document.head.appendChild(script);
+    });
+    return turnstileLoading;
+  }
+
+  function ensureCaptcha(action) {
+    if (!TURNSTILE_SITE_KEY) return;
+    const box = document.getElementById("captcha" + action.charAt(0).toUpperCase() + action.slice(1));
+    if (!box) return;
+    box.hidden = false;
+    loadTurnstile()
+      .then(() => {
+        if (!window.turnstile || captchaWidgets[action] !== undefined) return;
+        if (!box.offsetParent) return;
+        captchaWidgets[action] = window.turnstile.render(box, {
+          sitekey: TURNSTILE_SITE_KEY,
+          theme: "dark",
+          size: "flexible",
+          action: "auth_" + action,
+          callback: (token) => { captchaTokens[action] = token; },
+          "expired-callback": () => { captchaTokens[action] = ""; },
+          "error-callback": () => { captchaTokens[action] = ""; },
+        });
+      })
+      .catch((err) => console.warn("Security check could not load:", err?.message || err));
+  }
+
+  function getCaptchaToken(action) {
+    if (!TURNSTILE_SITE_KEY) return undefined;
+    const token = captchaTokens[action] || "";
+    if (!token) ensureCaptcha(action);
+    return token;
+  }
+
+  function resetCaptcha(action) {
+    if (!TURNSTILE_SITE_KEY) return;
+    captchaTokens[action] = "";
+    try {
+      if (window.turnstile && captchaWidgets[action] !== undefined) {
+        window.turnstile.reset(captchaWidgets[action]);
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  function isCaptchaError(error) {
+    return !!error && (error.code === "captcha_failed" || /captcha/i.test(error.message || ""));
+  }
+
+  function captchaErrorMessage() {
+    return TURNSTILE_SITE_KEY
+      ? "Security check failed. Please try again."
+      : "Security check is not ready. Please contact support.";
+  }
 
   // ================================================
   // HELPERS + STATE
@@ -2013,7 +2109,11 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
       : "Create your free developer profile";
 
     clearAlert();
-    if (!isLogin) goStep1();
+    if (isLogin) {
+      ensureCaptcha("login");
+    } else {
+      goStep1();
+    }
   }
 
   function togglePassword(inputId, btn) {
@@ -2050,6 +2150,7 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
     document.getElementById("step2").style.display = "block";
     document.getElementById("stepProgress").style.width = "100%";
     document.getElementById("stepDot2").style.background = "var(--a1)";
+    ensureCaptcha("signup");
     detectLocation(); // runs right after the user taps Continue
   }
 
@@ -2168,13 +2269,25 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
       emailInput.focus();
       return;
     }
+    const captchaToken = getCaptchaToken("login");
+    if (TURNSTILE_SITE_KEY && !captchaToken) {
+      showAlert("Please complete the security check, then try again.");
+      return;
+    }
     try {
       const { error } = await _supabase.auth.resetPasswordForEmail(email, {
         redirectTo: "https://devshowcase.braxcode.com",
+        ...(captchaToken ? { captchaToken } : {}),
       });
       if (error) throw error;
+      resetCaptcha("login");
       showAlert("Reset link sent! Check your inbox 📬", "success");
     } catch (e) {
+      resetCaptcha("login");
+      if (isCaptchaError(e)) {
+        showAlert(captchaErrorMessage());
+        return;
+      }
       console.error("Password reset email failed:", e?.message || e);
       showAlert("Could not send reset link. Try again.");
     }
@@ -2198,15 +2311,27 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
       if (!email || !password) return showAlert("Please fill in all fields!");
       if (!email.includes("@")) return showAlert("Please enter a valid email!");
 
+      const captchaToken = getCaptchaToken("login");
+      if (TURNSTILE_SITE_KEY && !captchaToken) {
+        return showAlert("Please complete the security check, then try again.");
+      }
+
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Signing in...';
 
-      const { error } = await _supabase.auth.signInWithPassword({ email, password });
+      const { error } = await _supabase.auth.signInWithPassword({
+        email,
+        password,
+        ...(captchaToken ? { options: { captchaToken } } : {}),
+      });
 
       if (error) {
-        const msg = error.message.includes("Email not confirmed")
-          ? "Please verify your email first. Check your inbox."
-          : "Wrong email or password!";
+        resetCaptcha("login");
+        const msg = isCaptchaError(error)
+          ? captchaErrorMessage()
+          : error.message.includes("Email not confirmed")
+            ? "Please verify your email first. Check your inbox."
+            : "Wrong email or password!";
         showAlert(msg);
         btn.disabled = false;
         btn.innerHTML = original;
@@ -2232,6 +2357,11 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
     if (!email.includes("@")) return showAlert("Please enter a valid email!");
     if (password.length < 8) return showAlert("Password must be at least 8 characters!");
 
+    const captchaToken = getCaptchaToken("signup");
+    if (TURNSTILE_SITE_KEY && !captchaToken) {
+      return showAlert("Please complete the security check, then try again.");
+    }
+
     btn.disabled = true;
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Creating account...';
 
@@ -2239,6 +2369,7 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
       email,
       password,
       options: {
+        ...(captchaToken ? { captchaToken } : {}),
         data: {
           full_name: `${first} ${last}`.trim(),
           role,
@@ -2252,9 +2383,12 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
     });
 
     if (error || data?.user?.identities?.length === 0) {
+      resetCaptcha("signup");
       btn.disabled = false;
       btn.innerHTML = original;
-      if (!error || error.message.toLowerCase().includes("already")) {
+      if (isCaptchaError(error)) {
+        showAlert(captchaErrorMessage());
+      } else if (!error || error.message.toLowerCase().includes("already")) {
         goToSignIn(email);
       } else {
         console.error("Signup failed:", error.message);
@@ -2265,6 +2399,7 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
       return;
     }
 
+    resetCaptcha("signup");
     showAlert("Account created! Check your email to verify. 🎉", "success");
     if (navigator.vibrate) navigator.vibrate([40, 20, 40, 20, 80]);
 
@@ -2283,6 +2418,7 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
     const wasOpen = modal.classList.contains("open");
     modal.classList.add("open");
     document.body.style.overflow = "hidden";
+    ensureCaptcha("reset");
     if (!wasOpen && history.state?.dsModal !== "reset") {
       history.pushState({ ...(history.state || {}), dsModal: "reset" }, "");
     }

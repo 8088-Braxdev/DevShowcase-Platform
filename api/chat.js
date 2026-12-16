@@ -1,6 +1,7 @@
 // api/chat.js — Vercel Serverless Function (DevAssist)
 
 import { createHash } from "node:crypto";
+import { reportServerError } from "../lib/sentry.js";
 
 const ALLOWED_ORIGIN = "https://devshowcase.braxcode.com";
 const LIMITS = { perMinute: 10, perHour: 60 }; // per IP
@@ -79,7 +80,7 @@ async function rateLimit(ip) {
     try {
       return await redisRateLimit(ip);
     } catch (err) {
-      console.error("Redis rate limit failed, using memory fallback:", err?.message || err);
+      reportServerError("Redis rate limit failed, using memory fallback", err, { route: "/api/chat" });
     }
   }
   return memoryRateLimit(ip);
@@ -282,7 +283,7 @@ export default async function handler(req, res) {
     try {
       groqRes = await callGroq(apiKey, "openai/gpt-oss-120b", messages);
     } catch (err) {
-      console.error("Groq primary error/timeout:", err?.name || err);
+      reportServerError("Groq primary error/timeout", err, { route: "/api/chat" });
     }
 
     if (groqRes && groqRes.ok) {
@@ -294,7 +295,7 @@ export default async function handler(req, res) {
 
     if (groqRes) {
       const errData = await groqRes.json().catch(() => ({}));
-      console.error("Groq primary failed:", groqRes.status, errData.error?.message);
+      reportServerError("Groq primary failed", new Error(`${groqRes.status} ${errData.error?.message || ""}`), { route: "/api/chat" });
     }
 
     // fallback: other key (if any) with a different model
@@ -307,16 +308,16 @@ export default async function handler(req, res) {
           .status(200)
           .json({ reply: retryData.choices?.[0]?.message?.content || "" });
       }
-      console.error("Groq fallback failed:", retryRes.status);
+      reportServerError("Groq fallback failed", new Error(`status ${retryRes.status}`), { route: "/api/chat" });
     } catch (err) {
-      console.error("Groq fallback error/timeout:", err?.name || err);
+      reportServerError("Groq fallback error/timeout", err, { route: "/api/chat" });
     }
 
     return res.status(503).json({
       error: "DevAssist is busy right now. Please try again in a moment.",
     });
   } catch (err) {
-    console.error("DevAssist API error:", err);
+    reportServerError("DevAssist API error", err, { route: "/api/chat" });
     return res.status(500).json({ error: "Internal server error" });
   }
 }
