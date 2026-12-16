@@ -19,6 +19,10 @@ Static HTML/CSS/JS frontend hosted on Vercel, with Supabase for Auth, Postgres, 
 
 Routes: `/dashboard` redirects to `devshowcase-dashboard.html`; `/api/profile-meta?u=<user_id>` serves profile meta tags; `/api/sitemap` serves the sitemap; `/api/chat` serves the support chat.
 
+## Installable app (PWA)
+
+`manifest.webmanifest` and the icons in `icons/` make the site installable from Chrome and Safari. On Android, use Chrome menu → **Install app** (or **Add to Home screen**). On iPhone, use Safari Share → **Add to Home Screen**. Installed pages open in standalone mode with a dark status bar. There is no service worker, so offline caching is not enabled yet.
+
 ## Backend
 
 - **Supabase project:** `https://embhkmxkuprdjkspsdii.supabase.co` (publishable key is embedded in the client pages; it is not a secret).
