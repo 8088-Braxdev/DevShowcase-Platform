@@ -8,8 +8,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function handler(req, res) {
   const devId = String(req.query.dev || req.query.id || "").trim();
-  const proto = req.headers["x-forwarded-proto"] || "https";
-  const base = `${proto}://${req.headers.host}`;
+  // Fixed origin: never build fetch URLs from client-controlled Host / X-Forwarded-* headers.
+  const base = SITE;
 
   // 1. No ID, or not a real ID shape -> 404 page
   if (!UUID.test(devId)) return send404(res, base);

@@ -1180,17 +1180,28 @@
         } else {
           // Kama hajalogin, tunatengeneza ID ya kudumu kwenye browser yake
           if (!localStorage.getItem('ds_user_uid')) {
-            localStorage.setItem('ds_user_uid', 'anon_' + Math.random().toString(36).substr(2, 9));
+            const bytes = crypto.getRandomValues(new Uint8Array(16));
+            const anonId = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+            localStorage.setItem('ds_user_uid', 'anon_' + anonId);
           }
           currentUserId = localStorage.getItem('ds_user_uid');
         }
       } catch (e) { console.log(e); }
 
-      // 2. Load projects zote
-      const { data, error } = await _supabase
-        .from('showcase_projects')
-        .select('*')
-        .order('created_at', { ascending: false });
+      // 2. Load projects zote (bila latitude/longitude), kwa batches za 500
+      const PROJECT_COLUMNS = 'id,user_id,dev_name,dev_avatar_url,dev_role,project_name,description,category,image_url,tech_stack,likes,fire,clap,wa_message,dev_whatsapp,created_at';
+      let rows = [];
+      let error = null;
+      for (let from = 0; from < 5000; from += 500) {
+        const res = await _supabase
+          .from('showcase_projects')
+          .select(PROJECT_COLUMNS)
+          .order('created_at', { ascending: false })
+          .range(from, from + 499);
+        if (res.error) { error = res.error; break; }
+        rows = rows.concat(res.data || []);
+        if (!res.data || res.data.length < 500) break;
+      }
 
       if (error) {
         document.getElementById('gallery').innerHTML = `
@@ -1201,12 +1212,12 @@
         return;
       }
 
-      allProjects = data || [];
+      allProjects = rows;
 
       // 3. Load reactions zote za huyu user aliyepo sasa hivi kutoka Supabase
       const { data: myReactions } = await _supabase
         .from('project_reactions')
-        .select('*')
+        .select('project_id,reaction_type')
         .eq('user_id', currentUserId);
 
       userReactions = {};
@@ -1332,48 +1343,25 @@
       const project = allProjects.find(p => p.id === projectId);
       if (!project) return;
 
-      const hasReacted = userReactions[projectId] && userReactions[projectId][reactionKey];
       const span = btn.querySelector('span');
-      let newVal;
+      const isGuest = String(currentUserId).startsWith('anon_');
+      const { data, error } = await _supabase.rpc('toggle_reaction', {
+        p_id: projectId,
+        p_type: field,
+        p_anon_id: isGuest ? currentUserId : null
+      });
 
-      if (hasReacted) {
-        // UN-LIKE
-        newVal = Math.max(0, (project[field] || 0) - 1);
-        const { error: delErr } = await _supabase.from('project_reactions').delete()
-          .eq('project_id', projectId).eq('user_id', currentUserId).eq('reaction_type', reactionKey);
-        if (delErr) { showToast('Failed. Try again!'); return; }
-        await _supabase.rpc('react_to_project', { p_id: projectId, p_type: field, p_delta: -1 });
-
-        project[field] = newVal;
-        userReactions[projectId][reactionKey] = false;
-        btn.classList.remove('reacted');
-      } else {
-        // LIKE MPYA
-        newVal = (project[field] || 0) + 1;
-        const { error: insErr } = await _supabase.from('project_reactions').insert({
-          project_id: projectId, user_id: currentUserId, reaction_type: reactionKey
-        });
-        if (insErr) { showToast('Reaction failed. Try again!'); return; }
-        await _supabase.rpc('react_to_project', { p_id: projectId, p_type: field, p_delta: 1 });
-
-        project[field] = newVal;
-        if (!userReactions[projectId]) userReactions[projectId] = {};
-        userReactions[projectId][reactionKey] = true;
-        btn.classList.add('reacted');
-
-        // NOTIFICATION
-        if (project.user_id && project.user_id !== currentUserId) {
-          const reactionLabel = field === 'likes' ? 'liked' : field === 'fire' ? 'reacted 🔥 to' : 'clapped for';
-          await _supabase.from('notifications').insert({
-            user_id: project.user_id,
-            type: 'reaction',
-            message: `Someone ${reactionLabel} <strong>${esc(project.project_name)}</strong>`,
-            is_read: false
-          });
-        }
+      if (error || !data) {
+        console.error('Reaction failed:', error?.message);
+        showToast('Reaction failed. Try again!');
+        return;
       }
 
-      if (span) span.textContent = newVal;
+      project[field] = data.count ?? project[field];
+      if (!userReactions[projectId]) userReactions[projectId] = {};
+      userReactions[projectId][reactionKey] = !!data.reacted;
+      btn.classList.toggle('reacted', !!data.reacted);
+      if (span) span.textContent = project[field];
       if (navigator.vibrate) navigator.vibrate(30);
       updateStats();
     }
@@ -1464,30 +1452,18 @@
       document.getElementById('projectModal').classList.add('open');
       document.body.style.overflow = 'hidden';
 
-      // Record profile view + notification
+      // Record profile view + notification through a server-side RPC
       try {
-        const { data: { session } } = await _supabase.auth.getSession();
-        const viewerId = session?.user?.id || null;
-        if (p.user_id && viewerId !== p.user_id) {
-          await _supabase.from('profile_views').insert({
-            viewed_user_id: p.user_id,
-            viewer_id: viewerId,
-            page: 'gallery'
-          });
-          await _supabase.from('notifications').insert({
-            user_id: p.user_id,
-            type: 'view',
-            message: `Someone viewed your project <strong>${esc(p.project_name)}</strong>`,
-            is_read: false
-          });
+        if (p.user_id) {
+          await _supabase.rpc('record_project_view', { p_project_id: p.id });
         }
       } catch (e) {
-        console.log('View record failed:', e);
+        console.error('View record failed:', e);
       }
 
       // Load comments
-      _supabase.from('showcase_comments').select('*')
-        .eq('project_id', id).order('created_at', { ascending: false })
+      _supabase.from('showcase_comments').select('id,commenter_name,commenter_role,comment_text,created_at')
+        .eq('project_id', id).order('created_at', { ascending: false }).limit(100)
         .then(({ data }) => {
           currentProjectId = id;
           document.getElementById('commentCount').textContent = `(${data?.length || 0})`;
@@ -1499,7 +1475,7 @@
             const ini = (c.commenter_name || 'A').slice(0, 2).toUpperCase();
             const date = new Date(c.created_at).toLocaleDateString('en', { month: 'short', day: 'numeric' });
             return `<div class="comment-item">
-          <div class="comment-av">${ini}</div>
+          <div class="comment-av">${esc(ini)}</div>
           <div class="comment-content">
             <div class="comment-name">${esc(c.commenter_name) || 'Anonymous'}<span style="color:var(--muted);font-size:0.7rem;">${esc(c.commenter_role) || ''}</span></div>
             <div class="comment-text">${esc(c.comment_text)}</div>
@@ -1545,9 +1521,10 @@
 
       const { data, error } = await _supabase
         .from('showcase_comments')
-        .select('*')
+        .select('id,commenter_name,commenter_role,comment_text,created_at')
         .eq('project_id', projectId)
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(100);
 
       if (error || !data) {
         list.innerHTML = '<div style="color:var(--muted);font-size:0.82rem;">Could not load comments.</div>';
@@ -1566,7 +1543,7 @@
         const date = new Date(c.created_at).toLocaleDateString('en', { month: 'short', day: 'numeric' });
         return `
       <div class="comment-item">
-        <div class="comment-av">${initials}</div>
+        <div class="comment-av">${esc(initials)}</div>
         <div class="comment-content">
           <div class="comment-name">${esc(c.commenter_name) || 'Anonymous'} <span style="color:var(--muted);font-weight:300;font-size:0.72rem;">${esc(c.commenter_role) || ''}</span></div>
           <div class="comment-text">${esc(c.comment_text)}</div>
@@ -1583,27 +1560,24 @@
       const text = document.getElementById('commentText').value.trim();
 
       if (!name || !text) { showToast('Please enter your name and comment!', 'error'); return; }
+      if (name.length > 80 || role.length > 80 || text.length > 1000) {
+        showToast('Name, role, or comment is too long.', 'error'); return;
+      }
       if (!currentProjectId) return;
 
       const { error } = await _supabase
         .from('showcase_comments')
         .insert({ project_id: currentProjectId, commenter_name: name, commenter_role: role, comment_text: text });
 
-      if (error) { showToast('Failed to post comment. Try again!', 'error'); return; }
+      if (error) {
+        console.error('Comment failed:', error.message);
+        showToast('Failed to post comment. Try again!', 'error');
+        return;
+      }
 
       document.getElementById('commentText').value = '';
       showToast('<i class="fa-regular fa-comment-dots"></i> Comment posted!');
       loadComments(currentProjectId);
-
-      // Notify project owner
-      const project = allProjects.find(p => p.id === currentProjectId);
-      if (project?.user_id) {
-        await _supabase.from('notifications').insert({
-          user_id: project.user_id,
-          type: 'comment',
-          message: `<strong>${esc(name)}</strong> commented on your project <strong>${esc(project.project_name)}</strong>: "${esc(text.slice(0, 60))}${text.length > 60 ? '...' : ''}"`,
-        });
-      }
     }
 
     async function loadUserReactions() {

@@ -2013,7 +2013,7 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
       const countryCode = (address.country_code || "").toUpperCase();
       if (!country) return;
 
-      userLocation = { city, country, countryCode, latitude, longitude };
+      userLocation = { city, country, countryCode };
 
       text.textContent = city ? `${city}, ${country}` : country;
       badge.style.display = "flex";
@@ -2046,7 +2046,8 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
       });
       if (error) throw error;
     } catch (e) {
-      showAlert(e.message || "Connection failed. Try again!");
+      console.error("Social sign-in failed:", e?.message || e);
+      showAlert("Connection failed. Try again!");
       if (btn) {
         btn.innerHTML = original;
         btn.disabled = false;
@@ -2073,7 +2074,8 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
       if (error) throw error;
       showAlert("Reset link sent! Check your inbox 📬", "success");
     } catch (e) {
-      showAlert(e.message);
+      console.error("Password reset email failed:", e?.message || e);
+      showAlert("Could not send reset link. Try again.");
     }
   }
 
@@ -2101,7 +2103,10 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
       const { error } = await _supabase.auth.signInWithPassword({ email, password });
 
       if (error) {
-        showAlert(error.message.includes("Invalid") ? "Wrong email or password!" : error.message);
+        const msg = error.message.includes("Email not confirmed")
+          ? "Please verify your email first. Check your inbox."
+          : "Wrong email or password!";
+        showAlert(msg);
         btn.disabled = false;
         btn.innerHTML = original;
         return;
@@ -2140,8 +2145,6 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
           location: userLocation ? `${userLocation.city}, ${userLocation.country}`.replace(/^, /, "") : "",
           country: userLocation?.country || "",
           country_code: userLocation?.countryCode || "",
-          latitude: userLocation?.latitude ?? null,
-          longitude: userLocation?.longitude ?? null,
           avatar_initials: first.slice(0, 1).toUpperCase() + (last.slice(0, 1) || "").toUpperCase(),
         },
       },
@@ -2150,8 +2153,14 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
     if (error || data?.user?.identities?.length === 0) {
       btn.disabled = false;
       btn.innerHTML = original;
-      if (!error || error.message.toLowerCase().includes("already")) goToSignIn(email);
-      else showAlert(error.message);
+      if (!error || error.message.toLowerCase().includes("already")) {
+        goToSignIn(email);
+      } else {
+        console.error("Signup failed:", error.message);
+        showAlert(error.message.toLowerCase().includes("password")
+          ? "Password does not meet the requirements. Use at least 8 characters."
+          : "Could not create account. Check your details and try again.");
+      }
       return;
     }
 
@@ -2183,7 +2192,10 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
     if (np !== cp) return paintAlert(alertEl, "Passwords do not match!", "error");
 
     const { error } = await _supabase.auth.updateUser({ password: np });
-    if (error) return paintAlert(alertEl, error.message, "error");
+    if (error) {
+      console.error("Password update failed:", error.message);
+      return paintAlert(alertEl, "Could not update password. Try again.", "error");
+    }
 
     paintAlert(alertEl, "Password updated! Redirecting... 🎉", "success");
     setTimeout(() => {
