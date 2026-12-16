@@ -2856,7 +2856,7 @@ await _supabase.from('showcase_projects')
               <div class="chat-bubble ${cm.is_owner ? 'owner' : ''}">
                 <div class="chat-name">${esc(name)} ${cm.is_owner ? '<span class="chat-badge">YOU</span>' : (role ? `<span class="chat-role">${esc(role)}</span>` : '')}</div>
                 <div class="chat-text">${esc(cm.comment_text)}</div>
-                <div class="chat-meta">${esc(meta)}${!isReply && !cm.is_owner ? ` <button class="chat-reply-btn" onclick="toggleReplyBox(${cm.id})">Reply</button>` : ''}</div>
+                <div class="chat-meta">${esc(meta)}${!isReply && !cm.is_owner ? ` <button class="chat-reply-btn" onclick="toggleReplyBox(${cm.id})">Reply</button>` : ''} <button type="button" class="ds-comment-delete" onclick="askDeleteComment(${cm.id}, this)">Delete</button></div>
               </div>
               ${!isReply && !cm.is_owner ? `<div class="reply-box" id="replyBox-${cm.id}">
                 <input class="reply-input" id="replyInput-${cm.id}" maxlength="1000" placeholder="Reply as ${esc(currentUser.user_metadata?.full_name || 'Developer')}..." onkeydown="if(event.key==='Enter'){event.preventDefault();submitReply(${cm.id},${cm.project_id});}">
@@ -2881,6 +2881,42 @@ await _supabase.from('showcase_projects')
         });
         commentsEl.innerHTML = html;
       }
+    }
+
+    function askDeleteComment(commentId, btn) {
+      if (!btn) return;
+      if (btn.dataset.confirm !== '1') {
+        btn.dataset.confirm = '1';
+        btn.textContent = 'Delete?';
+        setTimeout(() => {
+          if (btn.isConnected && btn.dataset.confirm === '1') {
+            btn.dataset.confirm = '';
+            btn.textContent = 'Delete';
+          }
+        }, 4000);
+        return;
+      }
+      deleteComment(commentId, btn);
+    }
+
+    async function deleteComment(commentId, btn) {
+      if (btn) btn.disabled = true;
+      const { error } = await _supabase
+        .from('showcase_comments')
+        .delete()
+        .eq('id', commentId);
+      if (error) {
+        console.error('Comment delete failed:', error.message);
+        if (btn && btn.isConnected) {
+          btn.disabled = false;
+          btn.dataset.confirm = '';
+          btn.textContent = 'Delete';
+        }
+        showToast('Could not delete comment. Try again.', 'error');
+        return;
+      }
+      showToast('Comment deleted', 'success');
+      loadActivity();
     }
 
     function toggleReplyBox(commentId) {

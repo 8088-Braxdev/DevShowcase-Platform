@@ -52,3 +52,21 @@ html {
     animation: none;
   }
 }
+
+/* Comment moderation button (gallery comments + dashboard activity). */
+.ds-comment-delete {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin-left: 8px;
+  color: var(--muted, #8a8a96);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ds-comment-delete:hover,
+.ds-comment-delete[data-confirm="1"] {
+  color: var(--error, #ff8a80);
+}

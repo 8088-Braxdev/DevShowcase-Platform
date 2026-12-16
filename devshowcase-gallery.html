@@ -1324,6 +1324,7 @@
     let currentFilter = 'all';
     let currentSort = 'newest';
     let currentProjectId = null;
+    let currentProjectOwnerId = null;
     let userReactions = {}; // Tutaload live kutoka Supabase sasa hivi!
     let currentUserId = 'anonymous_user'; // Default kama hajalogin
     let isCommentBusy = false;
@@ -1664,6 +1665,7 @@
       document.getElementById('modalActions').innerHTML = actions;
 
       currentProjectId = id;
+      currentProjectOwnerId = p.user_id || null;
       document.getElementById('commentCount').textContent = '';
       document.getElementById('commentsList').innerHTML = '<div style="color:var(--muted);font-size:0.82rem;">Loading...</div>';
       document.getElementById('projectModal').classList.add('open');
@@ -1689,6 +1691,7 @@
       document.getElementById('projectModal').classList.remove('open');
       document.body.style.overflow = '';
       currentProjectId = null;
+      currentProjectOwnerId = null;
       if (!fromPop && history.state?.dsModal === 'project') history.back();
     }
 
@@ -1736,7 +1739,7 @@
       let error = null;
       const res = await _supabase
         .from('showcase_comments')
-        .select('id,parent_id,is_owner,commenter_name,commenter_role,comment_text,created_at')
+        .select('id,user_id,parent_id,is_owner,commenter_name,commenter_role,comment_text,created_at')
         .eq('project_id', projectId)
         .order('created_at', { ascending: true })
         .limit(100);
@@ -1746,7 +1749,7 @@
       if (error) {
         const fb = await _supabase
           .from('showcase_comments')
-          .select('id,commenter_name,commenter_role,comment_text,created_at')
+          .select('id,user_id,commenter_name,commenter_role,comment_text,created_at')
           .eq('project_id', projectId)
           .order('created_at', { ascending: true })
           .limit(100);
@@ -1764,15 +1767,55 @@
       const initials = name.slice(0, 2).toUpperCase();
       const role = c.commenter_role || '';
       const date = timeAgo(c.created_at);
+      const canDelete = !!currentUserId && (
+        currentUserId === currentProjectOwnerId ||
+        (c.user_id && c.user_id === currentUserId)
+      );
       return `
       <div class="comment-item ${c.is_owner ? 'owner' : ''} ${isReply ? 'reply' : ''}">
         <div class="comment-av">${esc(initials)}</div>
         <div class="comment-content">
           <div class="comment-name">${esc(name)} ${c.is_owner ? '<span class="comment-badge">DEVELOPER</span>' : (role ? `<span class="comment-role">${esc(role)}</span>` : '')}</div>
           <div class="comment-text">${esc(c.comment_text)}</div>
-          <div class="comment-time">${date}</div>
+          <div class="comment-time">${date}${canDelete ? ` <button type="button" class="ds-comment-delete" onclick="askDeleteComment(${c.id}, this)">Delete</button>` : ''}</div>
         </div>
       </div>`;
+    }
+
+    function askDeleteComment(commentId, btn) {
+      if (!btn) return;
+      if (btn.dataset.confirm !== '1') {
+        btn.dataset.confirm = '1';
+        btn.textContent = 'Delete?';
+        setTimeout(() => {
+          if (btn.isConnected && btn.dataset.confirm === '1') {
+            btn.dataset.confirm = '';
+            btn.textContent = 'Delete';
+          }
+        }, 4000);
+        return;
+      }
+      deleteComment(commentId, btn);
+    }
+
+    async function deleteComment(commentId, btn) {
+      if (btn) btn.disabled = true;
+      const { error } = await _supabase
+        .from('showcase_comments')
+        .delete()
+        .eq('id', commentId);
+      if (error) {
+        console.error('Comment delete failed:', error.message);
+        if (btn && btn.isConnected) {
+          btn.disabled = false;
+          btn.dataset.confirm = '';
+          btn.textContent = 'Delete';
+        }
+        showToast('Could not delete comment. Try again!');
+        return;
+      }
+      showToast('Comment deleted');
+      if (currentProjectId) loadComments(currentProjectId);
     }
 
     async function loadComments(projectId) {
