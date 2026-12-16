@@ -37,16 +37,11 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body { background: var(--bg); color: var(--text); font-family: "Satoshi", sans-serif; min-height: 100vh; }
-    body::before {
-      content: ""; position: fixed; inset: 0;
-      background: radial-gradient(ellipse 60% 40% at 20% 20%, rgba(217, 119, 87, 0.08), transparent 60%),
-        radial-gradient(ellipse 50% 40% at 80% 80%, rgba(6, 214, 160, 0.06), transparent 60%);
-      pointer-events: none; z-index: 0;
-    }
+    body::before { display: none; content: ""; }
     nav {
       position: sticky; top: 0; z-index: 100; padding: 0 5%; height: 64px;
       display: flex; align-items: center; justify-content: space-between;
-      background: rgba(10, 10, 12, 0.85); backdrop-filter: blur(24px); border-bottom: 1px solid var(--border);
+      background: rgba(10, 10, 12, 0.96); backdrop-filter: none; border-bottom: 1px solid var(--border);
     }
     .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
     .logo-icon {
@@ -70,8 +65,8 @@
       background: var(--glass); color: var(--muted2);
     }
     .tab-btn.active {
-      background: linear-gradient(135deg, var(--a1), #B85C3E); border-color: transparent; color: #fff;
-      box-shadow: 0 4px 20px rgba(217, 119, 87, 0.3);
+      background: var(--a1); border-color: transparent; color: #fff;
+      box-shadow: none;
     }
     .page-content { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; padding: 40px 5% 80px; }
     .doc-panel { display: none; }
@@ -85,7 +80,7 @@
     .doc-title { font-size: clamp(1.8rem, 5vw, 3rem); font-weight: 800; letter-spacing: -1px; margin-bottom: 12px; }
     .doc-updated { font-size: 0.72rem; color: var(--muted); letter-spacing: 1px; }
     .doc-section {
-      background: var(--glass); border: 1px solid var(--border); border-radius: 16px;
+      background: var(--bg2); border: 1px solid var(--border); border-radius: 16px;
       padding: 28px; margin-bottom: 16px; transition: border-color 0.2s;
     }
     .doc-section:hover { border-color: var(--border2); }
@@ -129,6 +124,13 @@
       .doc-section { padding: 20px; }
       .contact-box { flex-direction: column; }
       .contact-title { text-align: center; }
+      .nav-back { font-size: 0.88rem; }
+      .doc-badge, .doc-updated, .section-num { font-size: 0.78rem; }
+      .section-body { font-size: 0.95rem; }
+      .highlight { font-size: 0.82rem; }
+      .contact-sub { font-size: 0.88rem; }
+      .contact-link { font-size: 0.9rem; }
+      footer { font-size: 0.78rem; }
     }
   </style>
 </head>
