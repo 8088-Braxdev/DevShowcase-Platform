@@ -38,6 +38,7 @@ Fonts (Satoshi, JetBrains Mono), the Font Awesome icon subset, and Supabase JS a
   1. `supabase/migrations/20261216000000_security_hardening.sql` — RLS policies, column privileges, write guards, input constraints, storage bucket limits and policies, the atomic `toggle_reaction` and `record_project_view` RPCs, and notification triggers.
   2. `supabase/migrations/20261216000200_rate_limits.sql` — private `rate_limit_buckets` table, `consume_rate_limit()`, reaction rate limits (30/min and 240/hour per user, 10/min per user + project), and comment rate limits (5 per 10 min per commenter, 3 per 10 min per commenter + project, 30 per 10 min per project). It also stores `auth.uid()` on signed-in comments.
   3. `supabase/migrations/20261216000300_activity_replies.sql` — comments disappear after 24 hours, owner replies (`parent_id`, `is_owner`), reaction actor names (`actor_name`), and project viewer details (`project_id`, `viewer_name`, `created_at` on `profile_views`).
+  4. `supabase/migrations/20261216000400_comment_moderation.sql` — lets signed-in users delete their own comments and lets project owners delete any comment on their projects (database-enforced through RLS). Replies are removed with their parent comment.
 - **Edge Function:** `supabase/functions/delete-account/index.ts`. Deploy with `supabase functions deploy delete-account`. `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided by the Supabase runtime.
 - **Image uploads:** JPG, PNG, or WebP only, max 2 MB. Files are stored under `<user_id>/...` in the `avatars` and `project-images` buckets with random names.
 
@@ -71,6 +72,7 @@ The `api/` functions need Vercel (`vercel dev`) or the deployed site.
 - `/api/chat` and `/api/log-error` rate limits use in-memory counters. `/api/chat` uses Upstash when configured.
 - CSP and security headers are set in `vercel.json`. The only third-party script and frame origin is Cloudflare Turnstile (`https://challenges.cloudflare.com`).
 - Reaction counts, view counts, and project writes are protected on the database side (RPCs, triggers, RLS).
+- Comment deletion is enforced by RLS: only the signed-in comment author or the owner of the project can delete a comment.
 - Reaction and comment rate limits are enforced in Postgres, so they also apply when someone calls the Supabase API directly.
 - Profile location coordinates are not exposed in public project reads.
 - Browser errors go to `/api/log-error`. The monitor strips emails, tokens, and query strings and never sends cookies or form input. With `SENTRY_DSN` set, events go to Sentry; without it, sanitized JSON lines appear in Vercel logs.
@@ -125,6 +127,7 @@ The widget appears on sign-in, sign-up step 2, forgot-password, and the password
 - Chat rate limit returns `429` after the allowed number of messages.
 - Delete Account calls the Edge Function, returns `200`, and signs the user out.
 - With CAPTCHA on, sign-in, sign-up, forgot-password, and reset-password all show the Turnstile widget and succeed. A direct `POST /auth/v1/signup` without a token fails with a CAPTCHA error.
-- 4 quick comments with the same name on one project: the first 3 post, the 4th shows the rate-limit toast. 11 quick toggles on one project: the 11th shows the rate-limit toast. Use your own test project, because test comments have no client delete button.
+- 4 quick comments with the same name on one project: the first 3 post, the 4th shows the rate-limit toast. 11 quick toggles on one project: the 11th shows the rate-limit toast. Use your own test project so you can delete the test comments afterwards.
+- Project owner can delete a comment (and its replies) from the dashboard Activity panel or the gallery project modal; a signed-in commenter can delete their own comment. Anonymous visitors do not see the Delete button.
 - In the browser console on any page, run `setTimeout(() => { throw new Error("test-monitor") }, 0)`. Check the Sentry issue or the Vercel log line `client-error`. The payload must not contain cookies or form input.
 - `POST /api/log-error` from a different origin returns `403`.

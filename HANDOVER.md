@@ -59,8 +59,9 @@ Run these in Supabase Dashboard → SQL Editor in this order:
 1. `supabase/migrations/20261216000000_security_hardening.sql`
 2. `supabase/migrations/20261216000200_rate_limits.sql`
 3. `supabase/migrations/20261216000300_activity_replies.sql`
+4. `supabase/migrations/20261216000400_comment_moderation.sql`
 
-Status at handover: **`20261216000200_rate_limits.sql` and `20261216000300_activity_replies.sql` still need to be run by the owner** unless already done in the Dashboard. Confirm before deploying.
+Status at handover: **`20261216000200_rate_limits.sql`, `20261216000300_activity_replies.sql`, and `20261216000400_comment_moderation.sql` still need to be run by the owner** unless already done in the Dashboard. Confirm before deploying.
 
 ### Other backend pieces
 
