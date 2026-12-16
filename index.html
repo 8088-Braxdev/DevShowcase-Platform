@@ -2308,16 +2308,16 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
 
       document.querySelectorAll("[onclick=\"openAuth('signup')\"]").forEach((btn) => {
         btn.removeAttribute("onclick");
-        btn.innerHTML = '<i class="fa-solid fa-table-columns"></i> Go to Dashboard';
+        btn.innerHTML = '<i class="fa-solid fa-gauge-high"></i> Go to Dashboard';
         btn.addEventListener("click", () => (window.location.href = "devshowcase-dashboard.html"));
       });
 
       const cta = document.querySelector(".cta-box");
       if (cta) cta.innerHTML = `
-        <h2>Welcome back 👋</h2>
+        <h2>Welcome back</h2>
         <p>Your dashboard is ready. Add a new project or update your profile.</p>
         <a class="btn btn-primary btn-hero" href="devshowcase-dashboard.html" style="margin:0 auto">
-          <i class="fa-solid fa-table-columns"></i> Go to Dashboard
+          <i class="fa-solid fa-gauge-high"></i> Go to Dashboard
         </a>`;
     } catch (e) {
       console.info("Session check failed:", e?.message || e);
