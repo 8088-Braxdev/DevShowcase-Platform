@@ -3,7 +3,7 @@
 // Static same-origin assets are stale-while-revalidate.
 // Supabase, /api/, and cross-origin requests are never cached.
 
-const CACHE_VERSION = "ds-v1";
+const CACHE_VERSION = "ds-v2";
 const OFFLINE_HTML = `<!doctype html>
 <html lang="en">
 <head>
