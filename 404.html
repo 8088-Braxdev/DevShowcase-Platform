@@ -36,16 +36,33 @@
       padding: 0;
     }
 
+    html {
+      background: var(--bg);
+    }
+
     body {
       min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 24px;
-      background: var(--bg);
+      background: transparent;
       color: var(--text);
       font-family: "Satoshi", sans-serif;
       text-align: center;
+    }
+
+    /* Soft static ambient light — no blur, no animation */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(1000px 560px at 15% -10%, rgba(217, 119, 87, 0.16), transparent 62%),
+        radial-gradient(820px 480px at 92% 0%, rgba(6, 214, 160, 0.07), transparent 60%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.015), transparent 35%);
     }
 
     main {
