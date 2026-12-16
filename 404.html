@@ -42,9 +42,7 @@
       align-items: center;
       justify-content: center;
       padding: 24px;
-      background:
-        radial-gradient(ellipse 70% 50% at 50% -10%, rgba(217, 119, 87, 0.12), transparent 60%),
-        var(--bg);
+      background: var(--bg);
       color: var(--text);
       font-family: "Satoshi", sans-serif;
       text-align: center;
@@ -105,7 +103,7 @@
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, var(--a1), #B85C3E);
+      background: var(--a1);
       color: #fff;
       font-weight: 600;
     }
@@ -128,6 +126,11 @@
     .btn:focus-visible {
       outline: 2px solid var(--a2);
       outline-offset: 3px;
+    }
+
+    @media (max-width: 480px) {
+      p { font-size: 1.02rem; }
+      .btn { font-size: 0.93rem; }
     }
 
     @media (prefers-reduced-motion: reduce) {

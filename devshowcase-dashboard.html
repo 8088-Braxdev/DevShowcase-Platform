@@ -69,6 +69,7 @@
 
     /* MESH */
     .mesh-bg {
+      display: none;
       position: fixed;
       inset: 0;
       z-index: 0;
@@ -284,7 +285,7 @@
       justify-content: space-between;
       border-bottom: 1px solid var(--border);
       background: rgba(10, 10, 12, 0.6);
-      backdrop-filter: blur(20px);
+      backdrop-filter: none;
       position: sticky;
       top: 0;
       z-index: 50;
@@ -346,7 +347,7 @@
       gap: 7px;
       padding: 9px 18px;
       border-radius: 10px;
-      background: linear-gradient(135deg, var(--a1), #B85C3E);
+      background: var(--a1);
       border: none;
       color: #fff;
       font-family: 'Satoshi', sans-serif;
@@ -354,12 +355,12 @@
       font-weight: 600;
       cursor: pointer;
       transition: all 0.25s;
-      box-shadow: 0 4px 16px rgba(217, 119, 87, 0.3);
+      box-shadow: none;
     }
 
     .add-project-btn:hover {
       transform: translateY(-1px);
-      box-shadow: 0 6px 24px rgba(217, 119, 87, 0.45);
+      box-shadow: none;
     }
 
     /* CONTENT */
@@ -397,15 +398,22 @@
 
     .stat-card {
       padding: 20px 22px;
-      background: var(--glass);
+      background: var(--bg2);
       border: 1px solid var(--border);
       border-radius: 14px;
-      backdrop-filter: blur(16px);
-      transition: all 0.25s;
+      backdrop-filter: none;
+      transition: border-color 0.2s;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .stats-row {
+      grid-auto-rows: 1fr;
     }
 
     .stat-card:hover {
-      background: var(--glass2);
+      background: var(--bg2);
       border-color: var(--border2);
     }
 
@@ -632,7 +640,7 @@
 
     .profile-header-card {
       padding: 28px;
-      background: var(--glass);
+      background: var(--bg2);
       border: 1px solid var(--border);
       border-radius: 16px;
       display: flex;
@@ -650,7 +658,7 @@
       left: 0;
       right: 0;
       height: 80px;
-      background: linear-gradient(135deg, rgba(217, 119, 87, 0.1), rgba(6, 214, 160, 0.05));
+      background: none;
     }
 
     .big-avatar {
@@ -819,7 +827,7 @@
     .save-btn {
       padding: 11px 28px;
       border-radius: 10px;
-      background: linear-gradient(135deg, var(--a1), #B85C3E);
+      background: var(--a1);
       border: none;
       color: #fff;
       font-weight: 600;
@@ -827,12 +835,12 @@
       cursor: pointer;
       transition: all 0.25s;
       font-family: 'Satoshi', sans-serif;
-      box-shadow: 0 4px 16px rgba(217, 119, 87, 0.3);
+      box-shadow: none;
     }
 
     .save-btn:hover {
       transform: translateY(-1px);
-      box-shadow: 0 6px 24px rgba(217, 119, 87, 0.45);
+      box-shadow: none;
     }
 
     /* ADD PROJECT MODAL */
@@ -840,7 +848,7 @@
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.88);
-      backdrop-filter: blur(16px);
+      backdrop-filter: none;
       z-index: 2000;
       display: none;
       align-items: center;
@@ -1030,7 +1038,7 @@
       width: 100%;
       padding: 13px;
       border-radius: 12px;
-      background: linear-gradient(135deg, var(--a1), #B85C3E);
+      background: var(--a1);
       border: none;
       color: #fff;
       font-weight: 600;
@@ -1038,7 +1046,7 @@
       cursor: pointer;
       transition: all 0.25s;
       font-family: 'Satoshi', sans-serif;
-      box-shadow: 0 4px 20px rgba(217, 119, 87, 0.35);
+      box-shadow: none;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1047,7 +1055,7 @@
 
     .modal-submit-btn:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 28px rgba(217, 119, 87, 0.5);
+      box-shadow: none;
     }
 
     .modal-submit-btn:disabled {
@@ -1061,7 +1069,7 @@
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.9);
-      backdrop-filter: blur(16px);
+      backdrop-filter: none;
       z-index: 3000;
       display: none;
       align-items: center;
@@ -1170,7 +1178,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      backdrop-filter: blur(20px);
+      backdrop-filter: none;
       pointer-events: none;
     }
 
@@ -1243,7 +1251,7 @@
 .loc-text strong{display:block;color:var(--text);font-size:.9rem;margin-bottom:2px;}
 .loc-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
 .loc-btn{padding:9px 14px;border-radius:9px;background:var(--glass);border:1px solid var(--border2);color:var(--muted2);font:500 .8rem 'Satoshi',sans-serif;cursor:pointer;}
-.loc-btn.primary{background:linear-gradient(135deg,var(--a1),#B85C3E);border:none;color:#fff;font-weight:600;}
+.loc-btn.primary{background:var(--a1);border:none;color:#fff;font-weight:600;}
 .loc-btn:disabled{opacity:.6;cursor:not-allowed;}
 .loc-select{padding:9px 12px;border-radius:9px;background:var(--bg3);border:1px solid var(--border2);color:var(--muted2);font:.8rem 'Satoshi',sans-serif;max-width:190px;}
     /* RESPONSIVE */
@@ -1307,6 +1315,17 @@
       .add-project-btn span {
         display: none;
       }
+
+      .stat-label2 { font-size: 0.78rem; }
+      .stat-change { font-size: 0.8rem; }
+      .notif-text { font-size: 0.9rem; }
+      .notif-time { font-size: 0.78rem; }
+      .form-label { font-size: 0.88rem; }
+      .delete-desc { font-size: 0.92rem; }
+      .btn-cancel, .btn-delete { font-size: 0.9rem; }
+      .loc-text { font-size: 0.92rem; }
+      .loc-btn, .loc-select { font-size: 0.9rem; }
+      .sidebar-legal { font-size: 0.85rem; }
 
       #notifDropdown {
         position: fixed !important;
@@ -1372,7 +1391,7 @@
     <div class="nav-section-label">Menu</div>
 
     <button class="nav-item active" id="nav-overview" onclick="showPanel('overview',this)">
-      <i class="fa-solid fa-gauge-high"></i> Overview
+      <i class="fa-solid fa-table-columns"></i> Overview
     </button>
     <button class="nav-item" id="nav-projects" onclick="showPanel('projects',this)">
       <i class="fa-solid fa-folder"></i> My Projects
