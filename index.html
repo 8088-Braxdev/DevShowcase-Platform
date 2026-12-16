@@ -34,13 +34,14 @@
   <link
     href="/assets/css/fonts.css"
     rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/theme.css" />
 
   <link rel="stylesheet" href="/assets/css/icons.css"
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- FAVICON -->
   <link rel="shortcut icon" href="./favicon.png" type="image/x-icon" />
-  <meta name="theme-color" content="#0A0A0C" />
+  <meta name="theme-color" content="#0B0B0E" />
   <meta name="color-scheme" content="dark" />
   <!-- Cloudflare Turnstile public site key. Leave empty until the widget is ready. -->
   <meta name="turnstile-site-key" content="" />
@@ -58,25 +59,27 @@
 
   <style>
     :root {
-      --bg: #0A0A0C;
-      --bg2: #131316;
-      --bg3: #1B1B1F;
-      --bg4: #232328;
+      --bg: #0B0B0E;
+      --bg2: #151518;
+      --bg3: #1E1E23;
+      --bg4: #29292F;
       --glass: rgba(255, 255, 255, 0.04);
       --glass2: rgba(255, 255, 255, 0.07);
       --glass3: rgba(255, 255, 255, 0.12);
       --border: rgba(255, 255, 255, 0.08);
       --border2: rgba(255, 255, 255, 0.14);
       --border3: rgba(255, 255, 255, 0.2);
-      --a1: #D97757;
-      --a2: #06d6a0;
-      --a3: #ff6b6b;
-      --a4: #ffd166;
-      --text: #F5F3EF;
-      --muted: #8B8680;
-      --muted2: #A8A29A;
-      --success: #06d6a0;
-      --error: #ff6b6b;
+      --a1: #FF6B5E;
+      --a1-strong: #D92D20;
+      --a1-hover: #C92A20;
+      --a2: #F5B942;
+      --a3: #FF8A80;
+      --a4: #F5B942;
+      --text: #F7F4F2;
+      --muted: #9A948F;
+      --muted2: #BDB6B0;
+      --success: #2ED3A6;
+      --error: #FF8A80;
     }
 
 
@@ -107,8 +110,8 @@
       z-index: -1;
       pointer-events: none;
       background:
-        radial-gradient(1000px 560px at 15% -10%, rgba(217, 119, 87, 0.16), transparent 62%),
-        radial-gradient(820px 480px at 92% 0%, rgba(6, 214, 160, 0.07), transparent 60%),
+        radial-gradient(1000px 560px at 15% -10%, rgba(255, 107, 94, 0.16), transparent 62%),
+        radial-gradient(820px 480px at 92% 0%, rgba(245, 185, 66, 0.06), transparent 60%),
         linear-gradient(180deg, rgba(255, 255, 255, 0.015), transparent 35%);
     }
 
@@ -133,7 +136,7 @@
     .orb1 {
       width: 600px;
       height: 600px;
-      background: radial-gradient(circle, #D97757, transparent 70%);
+      background: radial-gradient(circle, #FF6B5E, transparent 70%);
       top: -200px;
       left: -100px;
       animation-delay: 0s;
@@ -143,7 +146,7 @@
     .orb2 {
       width: 500px;
       height: 500px;
-      background: radial-gradient(circle, #D97757, transparent 70%);
+      background: radial-gradient(circle, #FF6B5E, transparent 70%);
       top: 20%;
       right: -150px;
       animation-delay: -4s;
@@ -213,7 +216,7 @@
       width: 36px;
       height: 36px;
       border-radius: 10px;
-      background: linear-gradient(135deg, var(--a1), var(--a2));
+      background: linear-gradient(135deg, var(--a1-strong), var(--a1));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -268,13 +271,13 @@
 
 
     .btn-primary {
-      background: var(--a1);
+      background: var(--a1-strong);
       color: #fff;
       box-shadow: none;
     }
 
     .btn-primary:hover {
-      background: #C4623F;
+      background: var(--a1-hover);
       transform: translateY(-1px);
       box-shadow: none;
     }
@@ -303,10 +306,10 @@
       padding: 7px 18px;
       border-radius: 100px;
       background: var(--glass2);
-      border: 1px solid rgba(217, 119, 87, 0.3);
+      border: 1px solid rgba(255, 107, 94, 0.3);
       font-family: "JetBrains Mono", sans-serif;
       font-size: 0.72rem;
-      color: #E8A87C;
+      color: var(--a1);
       letter-spacing: 1.5px;
       margin-bottom: 32px;
       animation: fadeDown 0.6s ease both;
@@ -316,7 +319,7 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: var(--a2);
+      background: var(--success);
       animation: pulse2 2s infinite;
     }
 
@@ -347,7 +350,7 @@
     .hero h1 .grad {
       background: linear-gradient(100deg,
           var(--a1) 0%,
-          #f0d0b8 100%);
+          #ffd6cf 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-size: 200% 200%;
@@ -538,7 +541,7 @@
       font-family: "JetBrains Mono", sans-serif;
       font-size: 2.2rem;
       font-weight: 700;
-      background: linear-gradient(135deg, var(--a1), var(--a2));
+      background: linear-gradient(135deg, var(--a1-strong), var(--a1));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       margin-bottom: 6px;
@@ -611,7 +614,7 @@
       position: absolute;
       inset: 0;
       background: linear-gradient(135deg,
-          rgba(217, 119, 87, 0.06),
+          rgba(255, 107, 94, 0.06),
           transparent);
       opacity: 0;
       transition: opacity 0.3s;
@@ -731,7 +734,7 @@
       width: 400px;
       height: 400px;
       background: radial-gradient(circle,
-          rgba(217, 119, 87, 0.15),
+          rgba(255, 107, 94, 0.15),
           transparent 70%);
       pointer-events: none;
     }
@@ -873,7 +876,7 @@
       width: 52px;
       height: 52px;
       border-radius: 14px;
-      background: linear-gradient(135deg, var(--a1), var(--a2));
+      background: linear-gradient(135deg, var(--a1-strong), var(--a1));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1020,9 +1023,9 @@
     }
 
     .form-input:focus {
-      border-color: rgba(217, 119, 87, 0.5);
+      border-color: rgba(255, 107, 94, 0.5);
       background: var(--glass2);
-      box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.1);
+      box-shadow: 0 0 0 3px rgba(255, 107, 94, 0.1);
     }
 
     .form-input::placeholder {
@@ -1034,7 +1037,7 @@
     }
 
     .form-input option {
-      background: #131316;
+      background: #151518;
       color: #f0f2ff;
     }
 
@@ -1089,7 +1092,7 @@
       padding: 13px;
       border-radius: 12px;
       border: none;
-      background: var(--a1);
+      background: var(--a1-strong);
       color: #fff;
       font-family: "Satoshi", sans-serif;
       font-size: 0.92rem;
@@ -1142,8 +1145,8 @@
     }
 
     .auth-alert.success {
-      background: rgba(6, 214, 160, 0.1);
-      border: 1px solid rgba(6, 214, 160, 0.3);
+      background: rgba(46, 211, 166, 0.1);
+      border: 1px solid rgba(46, 211, 166, 0.3);
       color: var(--success);
       opacity: 1;
       visibility: visible;
@@ -1177,11 +1180,11 @@
       align-items: center;
       gap: 6px;
       padding: 7px 12px;
-      background: rgba(6, 214, 160, 0.08);
-      border: 1px solid rgba(6, 214, 160, 0.2);
+      background: rgba(46, 211, 166, 0.08);
+      border: 1px solid rgba(46, 211, 166, 0.2);
       border-radius: 8px;
       font-size: 0.75rem;
-      color: var(--a2);
+      color: var(--success);
       margin-bottom: 14px;
       font-family: "Satoshi", sans-serif;
     }
@@ -1539,9 +1542,9 @@
     <div class="hero-preview">
       <div class="preview-window">
         <div class="preview-topbar">
-          <div class="preview-dot" style="background: #ff6b6b"></div>
-          <div class="preview-dot" style="background: #ffd166"></div>
-          <div class="preview-dot" style="background: #06d6a0"></div>
+          <div class="preview-dot" style="background: #ff8a80"></div>
+          <div class="preview-dot" style="background: #f5b942"></div>
+          <div class="preview-dot" style="background: #2ed3a6"></div>
           <span style="
                 font-family: &quot;JetBrains Mono&quot;, sans-serif;
                 font-size: 0.65rem;
@@ -1572,7 +1575,7 @@
     <div class="steps-grid">
       <div class="step-card">
         <div class="step-num">01 —</div>
-        <div class="step-icon" style="background: rgba(217, 119, 87, 0.12)">
+        <div class="step-icon" style="background: rgba(255, 107, 94, 0.12)">
           <i class="fa-solid fa-rocket" style="color: var(--a1)"></i>
         </div>
         <div class="step-title">Create Your Profile</div>
@@ -1582,7 +1585,7 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
       </div>
       <div class="step-card">
         <div class="step-num">02 —</div>
-        <div class="step-icon" style="background: rgba(6, 214, 160, 0.12)">
+        <div class="step-icon" style="background: rgba(245, 185, 66, 0.12)">
           <i class="fa-solid fa-camera" style="color: var(--a2)"></i>
         </div>
         <div class="step-title">Showcase Your Work</div>
@@ -1671,7 +1674,7 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
     <div class="cta-box">
       <h2>
         Ready to Get<br /><span style="
-              background: linear-gradient(135deg, var(--a1), var(--a2));
+              background: linear-gradient(135deg, var(--a1-strong), var(--a1));
               -webkit-background-clip: text;
               -webkit-text-fill-color: transparent;
             ">Discovered?</span>
@@ -2168,7 +2171,7 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
     if (/[^A-Za-z0-9]/.test(val)) score++;
     if (score === 0) score = 1;
 
-    const colors = ["#ff6b6b", "#ffd166", "#06d6a0"];
+    const colors = ["#ff8a80", "#f5b942", "#2ed3a6"];
     const labels = ["Weak — add numbers & capitals", "Good — add a symbol like !@#", "Strong password ✓"];
 
     bars.forEach((b, i) => {
@@ -2525,7 +2528,7 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
     return `
     <a class="preview-card" href="devshowcase-gallery.html?project=${Number(p.id)}"
        style="display:block;text-decoration:none;color:inherit;">
-      <div class="pc-img" style="background: linear-gradient(135deg, #D9775722, #06d6a022);">
+      <div class="pc-img" style="background: linear-gradient(135deg, #ff6b5e22, #f5b94222);">
         <i class="${icon}" style="color:var(--a1);"></i>
         ${imgHTML}
       </div>

@@ -1,0 +1,24 @@
+/* DevShowcase shared design tokens and accessibility defaults.
+   Palette follows the logo: near-black neutrals, signal-red brand, amber highlight.
+   Green is reserved for success and online states. */
+
+:root {
+  --a1-strong: #d92d20;
+  --a1-hover: #c92a20;
+  --success: #2ed3a6;
+  --error: #ff8a80;
+}
+
+html {
+  accent-color: var(--a1-strong);
+}
+
+::selection {
+  background: rgba(255, 107, 94, 0.32);
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--a1);
+  outline-offset: 2px;
+}
