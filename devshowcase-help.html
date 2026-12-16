@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>Help — DevShowcase</title>
   <meta name="description"
     content="Get instant help on DevShowcase — an AI assistant that answers questions about adding projects, getting hired, editing your profile, and how the platform works." />
@@ -62,6 +62,8 @@
 
     html {
       background: var(--bg);
+      overflow: hidden;
+      overscroll-behavior: none;
     }
 
     body {
@@ -70,8 +72,14 @@
       font-family: "Satoshi", sans-serif;
       display: flex;
       flex-direction: column;
-      height: 100dvh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      height: var(--app-height, 100dvh);
       overflow: hidden;
+      overscroll-behavior: none;
     }
 
     /* Soft static ambient light — no blur, no animation */
@@ -157,14 +165,16 @@
 
     .chat-wrap {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       padding: 20px 5%;
       display: flex;
       flex-direction: column;
       gap: 12px;
       position: relative;
       z-index: 1;
-      scroll-behavior: smooth;
     }
 
     .chat-wrap::-webkit-scrollbar {
@@ -532,6 +542,57 @@
   </div>
 
   <script>
+    // Keep the input bar above the mobile keyboard. Only the chat list scrolls.
+    var vv = window.visualViewport;
+    var viewportFrame = 0;
+    var inpEl = document.getElementById('inp');
+    var chatWrap = document.getElementById('chatWrap');
+
+    function keepChatAtBottom() {
+      if (chatWrap) chatWrap.scrollTop = chatWrap.scrollHeight;
+    }
+
+    function syncAppHeight() {
+      viewportFrame = 0;
+      var height = vv ? vv.height : window.innerHeight;
+      if (height > 0) {
+        document.documentElement.style.setProperty('--app-height', Math.round(height) + 'px');
+      }
+      // Pin the page to the top so Safari cannot slide the whole layout while typing.
+      if (window.scrollY !== 0 || document.documentElement.scrollTop !== 0) {
+        window.scrollTo(0, 0);
+      }
+      if (document.activeElement === inpEl) keepChatAtBottom();
+    }
+
+    function scheduleViewportSync() {
+      if (viewportFrame) return;
+      viewportFrame = requestAnimationFrame(syncAppHeight);
+    }
+
+    if (vv) {
+      vv.addEventListener('resize', scheduleViewportSync);
+      vv.addEventListener('scroll', scheduleViewportSync);
+    }
+    window.addEventListener('resize', scheduleViewportSync);
+    window.addEventListener('orientationchange', function () {
+      setTimeout(scheduleViewportSync, 250);
+    });
+    syncAppHeight();
+
+    if (inpEl) {
+      inpEl.addEventListener('focus', function () {
+        scheduleViewportSync();
+        setTimeout(function () {
+          scheduleViewportSync();
+          keepChatAtBottom();
+        }, 300);
+      });
+      inpEl.addEventListener('blur', function () {
+        setTimeout(scheduleViewportSync, 150);
+      });
+    }
+
     var chatHistory = [];
     var isBusy = false;
 
