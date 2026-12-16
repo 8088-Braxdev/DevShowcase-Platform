@@ -624,6 +624,28 @@
       background: rgba(37, 211, 102, 0.2);
     }
 
+    .live-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      background: var(--a1-strong);
+      border: 1px solid var(--a1-strong);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .live-btn:hover {
+      background: var(--a1-hover);
+      border-color: var(--a1-hover);
+    }
+
     /* EMPTY STATE */
     .empty-state {
       grid-column: 1/-1;
@@ -832,10 +854,18 @@
     .comments-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 16px;
-      max-height: 250px;
+      max-height: 320px;
       overflow-y: auto;
+      padding: 4px 4px 4px 0;
+    }
+
+    .comment-empty,
+    .comment-loading {
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 8px 0;
     }
 
     .comments-list::-webkit-scrollbar {
@@ -848,16 +878,17 @@
 
     .comment-item {
       display: flex;
-      gap: 10px;
-      padding: 12px;
-      border-radius: 10px;
-      background: var(--bg3);
-      border: 1px solid var(--border);
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .comment-item.reply {
+      margin-left: 38px;
     }
 
     .comment-av {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--accent2), var(--accent3));
       display: flex;
@@ -868,18 +899,51 @@
       color: #fff;
       flex-shrink: 0;
       font-family: 'Satoshi', sans-serif;
+      margin-bottom: 2px;
     }
 
-    .comment-content {}
+    .comment-content {
+      max-width: 82%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      border-bottom-left-radius: 4px;
+      padding: 9px 12px;
+    }
+
+    .comment-item.owner .comment-content {
+      background: rgba(255, 107, 94, 0.1);
+      border-color: rgba(255, 107, 94, 0.28);
+    }
 
     .comment-name {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .comment-role {
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 0.68rem;
+    }
+
+    .comment-badge {
+      font-size: 0.6rem;
+      padding: 1px 6px;
+      border-radius: 100px;
+      background: rgba(255, 107, 94, 0.18);
+      color: var(--a1);
+      font-weight: 700;
+      letter-spacing: 0.4px;
     }
 
     .comment-text {
-      font-size: 0.83rem;
+      font-size: 0.85rem;
       color: var(--muted2);
       line-height: 1.5;
       font-weight: 300;
@@ -889,7 +953,7 @@
     }
 
     .comment-time {
-      font-size: 0.7rem;
+      font-size: 0.66rem;
       color: var(--muted);
       margin-top: 4px;
       font-family: 'Satoshi', sans-serif;
@@ -898,7 +962,11 @@
     .comment-form {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
+      padding: 12px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 16px;
     }
 
     .comment-inputs {
@@ -909,9 +977,9 @@
     .comment-input {
       flex: 1;
       padding: 10px 14px;
-      background: var(--bg3);
+      background: var(--bg2);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 100px;
       color: var(--text);
       font-family: 'Satoshi', 'Syne', sans-serif;
       font-size: 0.85rem;
@@ -930,16 +998,16 @@
     .comment-textarea {
       width: 100%;
       padding: 10px 14px;
-      background: var(--bg3);
+      background: var(--bg2);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 14px;
       color: var(--text);
       font-family: 'Satoshi', 'Syne', sans-serif;
       font-size: 0.85rem;
       outline: none;
       transition: border-color 0.2s;
       resize: none;
-      min-height: 70px;
+      min-height: 60px;
       max-height: 120px;
     }
 
@@ -953,8 +1021,11 @@
 
     .comment-submit {
       align-self: flex-end;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       padding: 9px 20px;
-      border-radius: 8px;
+      border-radius: 100px;
       background: var(--a1-strong);
       color: #fff;
       border: none;
@@ -1112,7 +1183,7 @@
       .card-desc { font-size: 0.95rem; }
       .tech-tag { font-size: 0.76rem; }
       .reaction-btn { font-size: 0.84rem; }
-      .wa-btn { font-size: 0.86rem; }
+      .wa-btn, .live-btn { font-size: 0.86rem; }
       .comment-name { font-size: 0.88rem; }
       .comment-text { font-size: 0.95rem; }
       .comment-time { font-size: 0.8rem; }
@@ -1211,8 +1282,9 @@
         <div class="tech-tags" id="modalTech" style="margin-bottom:20px;"></div>
         <div class="modal-actions" id="modalActions"></div>
         <div class="comments-section">
-          <div class="modal-section-label" style="margin-bottom:12px;">
+          <div class="modal-section-label" style="margin-bottom:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             Comments <span id="commentCount" style="color:var(--accent);"></span>
+            <span style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:0.68rem;color:var(--muted);font-weight:400;">Chat · disappears after 24h</span>
           </div>
           <div class="comments-list" id="commentsList"></div>
           <div class="comment-form">
@@ -1223,7 +1295,7 @@
             </div>
             <textarea class="comment-textarea" id="commentText"
               placeholder="Share your thoughts on this project..."></textarea>
-            <button class="comment-submit" id="commentSubmitBtn" onclick="submitComment()">Post Comment</button>
+            <button class="comment-submit" id="commentSubmitBtn" onclick="submitComment()"><i class="fa-solid fa-paper-plane"></i> Send</button>
           </div>
         </div>
       </div>
@@ -1278,7 +1350,7 @@
       } catch (e) { console.log(e); }
 
       // 2. Load projects zote (bila latitude/longitude), kwa batches za 500
-      const PROJECT_COLUMNS = 'id,user_id,dev_name,dev_avatar_url,dev_role,project_name,description,category,image_url,tech_stack,likes,fire,clap,wa_message,dev_whatsapp,created_at';
+      const PROJECT_COLUMNS = 'id,user_id,dev_name,dev_avatar_url,dev_role,project_name,description,category,live_link,image_url,tech_stack,likes,fire,clap,wa_message,dev_whatsapp,created_at';
       let rows = [];
       let error = null;
       for (let from = 0; from < 5000; from += 500) {
@@ -1399,6 +1471,7 @@
       const reacted = userReactions[p.id] || {};
       const waMsg = encodeURIComponent(p.wa_message || `Hi ${p.dev_name}, I saw your project "${p.project_name}" on DevShowcase and I'm interested!`);
       const waLink = `https://wa.me/${(p.dev_whatsapp || '').replace(/[^0-9]/g, '')}?text=${waMsg}`;
+      const liveUrl = safeUrl(p.live_link);
 
       return `
     <div class="project-card" style="animation-delay:${i * 0.06}s" onclick="openProject(${p.id})">
@@ -1440,6 +1513,9 @@
   </button>
 </div>
           <div class="card-actions">
+            ${liveUrl ? `<a class="live-btn" href="${esc(liveUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> Live
+            </a>` : ''}
             <a class="wa-btn" href="${waLink}" target="_blank" onclick="event.stopPropagation()">
               <i class="fa-brands fa-whatsapp"></i> Chat
             </a>
@@ -1598,29 +1674,8 @@
         console.error('View record failed:', e);
       }
 
-      // Load comments
-      _supabase.from('showcase_comments').select('id,commenter_name,commenter_role,comment_text,created_at')
-        .eq('project_id', id).order('created_at', { ascending: false }).limit(100)
-        .then(({ data }) => {
-          currentProjectId = id;
-          document.getElementById('commentCount').textContent = `(${data?.length || 0})`;
-          if (!data?.length) {
-            document.getElementById('commentsList').innerHTML = '<div style="color:var(--muted);font-size:0.82rem;padding:8px 0;">No comments yet 💬</div>';
-            return;
-          }
-          document.getElementById('commentsList').innerHTML = data.map(c => {
-            const ini = (c.commenter_name || 'A').slice(0, 2).toUpperCase();
-            const date = new Date(c.created_at).toLocaleDateString('en', { month: 'short', day: 'numeric' });
-            return `<div class="comment-item">
-          <div class="comment-av">${esc(ini)}</div>
-          <div class="comment-content">
-            <div class="comment-name">${esc(c.commenter_name) || 'Anonymous'}<span style="color:var(--muted);font-size:0.7rem;">${esc(c.commenter_role) || ''}</span></div>
-            <div class="comment-text">${esc(c.comment_text)}</div>
-            <div class="comment-time">${date}</div>
-          </div>
-        </div>`;
-          }).join('');
-        });
+      // Load comments (chat thread, 24 hour window)
+      loadComments(id);
     }
 
     function closeModal(fromPop = false) {
@@ -1661,43 +1716,101 @@
     // ================================================
     // COMMENTS
     // ================================================
+    function timeAgo(dateStr) {
+      const diff = Math.floor((Date.now() - new Date(dateStr)) / 1000);
+      if (diff < 60) return 'just now';
+      if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+      if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+      return Math.floor(diff / 86400) + 'd ago';
+    }
+
+    async function fetchProjectComments(projectId) {
+      let data = null;
+      let error = null;
+      const res = await _supabase
+        .from('showcase_comments')
+        .select('id,parent_id,is_owner,commenter_name,commenter_role,comment_text,created_at')
+        .eq('project_id', projectId)
+        .order('created_at', { ascending: true })
+        .limit(100);
+      data = res.data;
+      error = res.error;
+
+      if (error) {
+        const fb = await _supabase
+          .from('showcase_comments')
+          .select('id,commenter_name,commenter_role,comment_text,created_at')
+          .eq('project_id', projectId)
+          .order('created_at', { ascending: true })
+          .limit(100);
+        data = fb.data;
+        error = fb.error;
+      }
+
+      if (error || !data) return null;
+      const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+      return data.filter(c => new Date(c.created_at).getTime() > cutoff);
+    }
+
+    function renderCommentItem(c, isReply) {
+      const name = c.commenter_name || 'Anonymous';
+      const initials = name.slice(0, 2).toUpperCase();
+      const role = c.commenter_role || '';
+      const date = timeAgo(c.created_at);
+      return `
+      <div class="comment-item ${c.is_owner ? 'owner' : ''} ${isReply ? 'reply' : ''}">
+        <div class="comment-av">${esc(initials)}</div>
+        <div class="comment-content">
+          <div class="comment-name">${esc(name)} ${c.is_owner ? '<span class="comment-badge">DEVELOPER</span>' : (role ? `<span class="comment-role">${esc(role)}</span>` : '')}</div>
+          <div class="comment-text">${esc(c.comment_text)}</div>
+          <div class="comment-time">${date}</div>
+        </div>
+      </div>`;
+    }
+
     async function loadComments(projectId) {
       const list = document.getElementById('commentsList');
-      list.innerHTML = '<div style="color:var(--muted);font-size:0.82rem;padding:8px 0;">Loading...</div>';
+      if (!list) return;
+      list.innerHTML = '<div class="comment-loading">Loading...</div>';
 
-      const { data, error } = await _supabase
-        .from('showcase_comments')
-        .select('id,commenter_name,commenter_role,comment_text,created_at')
-        .eq('project_id', projectId)
-        .order('created_at', { ascending: false })
-        .limit(100);
+      const data = await fetchProjectComments(projectId);
+      if (projectId !== currentProjectId) return;
 
-      if (error || !data) {
-        list.innerHTML = '<div style="color:var(--muted);font-size:0.82rem;">Could not load comments.</div>';
+      if (!data) {
+        list.innerHTML = '<div class="comment-empty">Could not load comments.</div>';
         return;
       }
 
       document.getElementById('commentCount').textContent = `(${data.length})`;
 
       if (data.length === 0) {
-        list.innerHTML = '<div style="color:var(--muted);font-size:0.82rem;padding:8px 0;">No comments yet. Be first! <i class="fa-regular fa-comment-dots"></i></div>';
+        list.innerHTML = '<div class="comment-empty">No comments yet. Start the chat! <i class="fa-regular fa-comment-dots"></i></div>';
         return;
       }
 
-      list.innerHTML = data.map(c => {
-        const initials = (c.commenter_name || 'A').slice(0, 2).toUpperCase();
-        const date = new Date(c.created_at).toLocaleDateString('en', { month: 'short', day: 'numeric' });
-        return `
-      <div class="comment-item">
-        <div class="comment-av">${esc(initials)}</div>
-        <div class="comment-content">
-          <div class="comment-name">${esc(c.commenter_name) || 'Anonymous'} <span style="color:var(--muted);font-weight:300;font-size:0.72rem;">${esc(c.commenter_role) || ''}</span></div>
-          <div class="comment-text">${esc(c.comment_text)}</div>
-          <div class="comment-time">${date}</div>
-        </div>
-      </div>
-    `;
-      }).join('');
+      const top = data.filter(c => !c.parent_id);
+      const repliesByParent = {};
+      data.filter(c => c.parent_id).forEach(c => {
+        if (!repliesByParent[c.parent_id]) repliesByParent[c.parent_id] = [];
+        repliesByParent[c.parent_id].push(c);
+      });
+
+      let html = '';
+      const rendered = new Set();
+      top.forEach(c => {
+        html += renderCommentItem(c, false);
+        rendered.add(c.id);
+        (repliesByParent[c.id] || []).forEach(r => {
+          html += renderCommentItem(r, true);
+          rendered.add(r.id);
+        });
+      });
+      data.forEach(c => {
+        if (!rendered.has(c.id)) html += renderCommentItem(c, true);
+      });
+
+      list.innerHTML = html;
+      list.scrollTop = list.scrollHeight;
     }
 
     async function submitComment() {

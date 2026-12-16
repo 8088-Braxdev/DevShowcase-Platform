@@ -1271,6 +1271,271 @@
 .loc-btn.primary{background:var(--a1-strong);border:none;color:#fff;font-weight:600;}
 .loc-btn:disabled{opacity:.6;cursor:not-allowed;}
 .loc-select{padding:9px 12px;border-radius:9px;background:var(--bg3);border:1px solid var(--border2);color:var(--muted2);font:.8rem 'Satoshi',sans-serif;max-width:190px;}
+    /* ACTIVITY */
+    .activity-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: -8px 0 16px;
+      line-height: 1.5;
+    }
+
+    .activity-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .activity-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .activity-card-hdr {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .activity-card-hdr i {
+      color: var(--a1);
+    }
+
+    .activity-count {
+      margin-left: auto;
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 0.72rem;
+    }
+
+    .activity-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 340px;
+      overflow-y: auto;
+    }
+
+    .activity-empty {
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 14px 0;
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+    }
+
+    .activity-av {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--a1-strong), var(--a1));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .activity-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--glass2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+
+    .activity-item-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .activity-item-title {
+      font-size: 0.82rem;
+      color: var(--muted2);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .activity-item-title strong {
+      color: var(--text);
+    }
+
+    .activity-item-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .activity-comments {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 460px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .chat-msg {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .chat-msg.reply {
+      margin-left: 38px;
+    }
+
+    .chat-msg .activity-av {
+      width: 30px;
+      height: 30px;
+      margin-top: 2px;
+    }
+
+    .chat-bubble {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      border-top-left-radius: 4px;
+      padding: 9px 12px;
+      max-width: min(100%, 600px);
+      display: inline-block;
+    }
+
+    .chat-msg.reply .chat-bubble {
+      border-top-left-radius: 14px;
+    }
+
+    .chat-bubble.owner {
+      background: rgba(255, 107, 94, 0.1);
+      border-color: rgba(255, 107, 94, 0.28);
+    }
+
+    .chat-name {
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chat-role {
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 0.68rem;
+    }
+
+    .chat-badge {
+      font-size: 0.6rem;
+      padding: 1px 6px;
+      border-radius: 100px;
+      background: rgba(255, 107, 94, 0.18);
+      color: var(--a1);
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .chat-text {
+      font-size: 0.84rem;
+      color: var(--muted2);
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .chat-meta {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 4px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .chat-reply-btn {
+      background: none;
+      border: none;
+      color: var(--a1);
+      font: 600 0.68rem 'Satoshi', sans-serif;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .chat-reply-btn:hover {
+      text-decoration: underline;
+    }
+
+    .reply-box {
+      display: none;
+      gap: 8px;
+      margin-top: 8px;
+      max-width: 600px;
+    }
+
+    .reply-box.open {
+      display: flex;
+    }
+
+    .reply-input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 14px;
+      border-radius: 100px;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      color: var(--text);
+      font: 400 0.82rem 'Satoshi', sans-serif;
+      outline: none;
+    }
+
+    .reply-input:focus {
+      border-color: var(--a1);
+    }
+
+    .reply-send {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--a1-strong);
+      color: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-size: 0.78rem;
+    }
+
+    .reply-send:hover {
+      background: var(--a1-hover);
+    }
+
+    .reply-send:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
     /* RESPONSIVE */
     @media(max-width:900px) {
       .stats-row {
@@ -1327,6 +1592,18 @@
 
       .form-grid {
         grid-template-columns: 1fr;
+      }
+
+      .activity-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .chat-msg.reply {
+        margin-left: 22px;
+      }
+
+      .reply-input {
+        font-size: 16px !important;
       }
 
       .add-project-btn span {
@@ -1410,6 +1687,9 @@
 
     <button class="nav-item active" id="nav-overview" onclick="showPanel('overview',this)">
       <i class="fa-solid fa-table-columns"></i> Overview
+    </button>
+    <button class="nav-item" id="nav-activity" onclick="showPanel('activity',this)">
+      <i class="fa-solid fa-chart-line"></i> Activity
     </button>
     <button class="nav-item" id="nav-projects" onclick="showPanel('projects',this)">
       <i class="fa-solid fa-folder"></i> My Projects
@@ -1531,6 +1811,29 @@
         </div>
         <div id="overviewProjectsList"></div>
 
+      </div>
+
+      <!-- ACTIVITY PANEL -->
+      <div class="panel" id="panel-activity">
+        <div class="section-hdr">
+          <h3>Activity</h3>
+          <button class="view-all-btn" onclick="loadActivity()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+        </div>
+        <p class="activity-note">See who viewed your projects, who reacted, and reply to comments. Comments disappear after 24 hours.</p>
+        <div class="activity-grid">
+          <div class="activity-card">
+            <div class="activity-card-hdr"><i class="fa-solid fa-eye"></i> Viewers <span id="viewersCount" class="activity-count"></span></div>
+            <div class="activity-list" id="viewersList"></div>
+          </div>
+          <div class="activity-card">
+            <div class="activity-card-hdr"><i class="fa-solid fa-fire"></i> Reactions <span id="reactionsCount" class="activity-count"></span></div>
+            <div class="activity-list" id="reactionsList"></div>
+          </div>
+        </div>
+        <div class="activity-card" style="margin-top:16px;">
+          <div class="activity-card-hdr"><i class="fa-solid fa-comments"></i> Comments &amp; Replies <span id="commentsCount" class="activity-count"></span></div>
+          <div class="activity-comments" id="activityCommentsList"></div>
+        </div>
       </div>
 
       <!-- PROJECTS PANEL -->
@@ -1798,7 +2101,8 @@ updateLocBanner();
       document.getElementById('pSkills').value = meta.skills || '';
 
       await loadProjects();
-      await loadNotifications()
+      await loadNotifications();
+      await loadActivity();
 
       // Real-time notifications
       _supabase
@@ -1816,6 +2120,9 @@ updateLocBanner();
 
       setInterval(async () => {
         await updateStats();
+        if (document.getElementById('panel-activity').classList.contains('active')) {
+          await loadActivity();
+        }
       }, 60000);
     }
 
@@ -1951,8 +2258,9 @@ updateLocBanner();
       document.getElementById('panel-' + name).classList.add('active');
       if (el) el.classList.add('active');
 
-      const titles = { overview: 'Overview', projects: 'My Projects', profile: 'Profile' };
+      const titles = { overview: 'Overview', activity: 'Activity', projects: 'My Projects', profile: 'Profile' };
       document.getElementById('pageTitle').textContent = titles[name] || name;
+      if (name === 'activity') loadActivity();
 
       if (window.innerWidth <= 768) toggleSidebar();
       if (navigator.vibrate) navigator.vibrate(30);
@@ -2335,6 +2643,233 @@ await _supabase.from('showcase_projects')
       showToast('Avatar updated!', 'success')
       if (navigator.vibrate) navigator.vibrate([40, 20, 40]);
     }
+    // ================================================
+    // ACTIVITY — viewers, reactions, comments + replies
+    // ================================================
+    function projectNameById(id) {
+      const p = userProjects.find(x => x.id === id);
+      return p ? p.project_name : 'your project';
+    }
+
+    function initialsOf(name) {
+      return (name || 'G').trim().slice(0, 2).toUpperCase() || 'G';
+    }
+
+    function reactionLabel(type) {
+      if (type === 'like') return 'liked';
+      if (type === 'fire') return 'reacted with fire';
+      if (type === 'clap') return 'clapped for';
+      return 'reacted to';
+    }
+
+    function reactionIcon(type) {
+      if (type === 'like') return '<i class="fa-solid fa-thumbs-up" style="color:#4D94FF;"></i>';
+      if (type === 'fire') return '<i class="fa-solid fa-fire" style="color:var(--a4);"></i>';
+      if (type === 'clap') return '<i class="fa-solid fa-hands-clapping" style="color:var(--a2);"></i>';
+      return '<i class="fa-solid fa-fire" style="color:var(--a4);"></i>';
+    }
+
+    async function loadActivity() {
+      if (!currentUser) return;
+      const viewersEl = document.getElementById('viewersList');
+      const reactionsEl = document.getElementById('reactionsList');
+      const commentsEl = document.getElementById('activityCommentsList');
+      if (!viewersEl || !reactionsEl || !commentsEl) return;
+
+      const projectIds = userProjects.map(p => p.id);
+      if (projectIds.length === 0) {
+        document.getElementById('viewersCount').textContent = '';
+        document.getElementById('reactionsCount').textContent = '';
+        document.getElementById('commentsCount').textContent = '';
+        viewersEl.innerHTML = '<div class="activity-empty">No views yet.</div>';
+        reactionsEl.innerHTML = '<div class="activity-empty">No reactions yet.</div>';
+        commentsEl.innerHTML = '<div class="activity-empty">No comments yet.</div>';
+        return;
+      }
+
+      viewersEl.innerHTML = '<div class="activity-empty">Loading...</div>';
+      reactionsEl.innerHTML = '<div class="activity-empty">Loading...</div>';
+      commentsEl.innerHTML = '<div class="activity-empty">Loading...</div>';
+
+      // Viewers
+      let viewsRes = await _supabase
+        .from('profile_views')
+        .select('id,viewer_id,viewer_name,project_id,page,created_at')
+        .eq('viewed_user_id', currentUser.id)
+        .order('created_at', { ascending: false })
+        .limit(60);
+      if (viewsRes.error) {
+        viewsRes = await _supabase
+          .from('profile_views')
+          .select('id,viewer_id,project_id,page')
+          .eq('viewed_user_id', currentUser.id)
+          .limit(60);
+      }
+      const views = viewsRes.data || [];
+      const seenViews = new Set();
+      const uniqueViews = views.filter(v => {
+        const key = (v.viewer_id || 'guest') + ':' + (v.project_id || '0');
+        if (seenViews.has(key)) return false;
+        seenViews.add(key);
+        return true;
+      });
+      document.getElementById('viewersCount').textContent = uniqueViews.length ? String(uniqueViews.length) : '';
+      if (uniqueViews.length === 0) {
+        viewersEl.innerHTML = '<div class="activity-empty">No views yet. Share your project to get seen.</div>';
+      } else {
+        viewersEl.innerHTML = uniqueViews.slice(0, 25).map(v => {
+          const name = v.viewer_name || (v.viewer_id ? 'Signed-in visitor' : 'Guest');
+          const sub = (v.project_id ? projectNameById(v.project_id) : 'Your profile') + (v.created_at ? ' · ' + timeAgo(v.created_at) : '');
+          return `<div class="activity-item">
+            <div class="activity-av">${esc(initialsOf(name))}</div>
+            <div class="activity-item-main">
+              <div class="activity-item-title"><strong>${esc(name)}</strong> viewed</div>
+              <div class="activity-item-sub">${esc(sub)}</div>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      // Reactions
+      let reactRes = await _supabase
+        .from('project_reactions')
+        .select('id,project_id,user_id,actor_name,reaction_type,created_at')
+        .in('project_id', projectIds)
+        .order('created_at', { ascending: false })
+        .limit(60);
+      if (reactRes.error) {
+        reactRes = await _supabase
+          .from('project_reactions')
+          .select('id,project_id,user_id,reaction_type,created_at')
+          .in('project_id', projectIds)
+          .order('created_at', { ascending: false })
+          .limit(60);
+      }
+      const reactions = reactRes.data || [];
+      document.getElementById('reactionsCount').textContent = reactions.length ? String(reactions.length) : '';
+      if (reactions.length === 0) {
+        reactionsEl.innerHTML = '<div class="activity-empty">No reactions yet.</div>';
+      } else {
+        reactionsEl.innerHTML = reactions.slice(0, 30).map(r => {
+          const name = r.actor_name || (r.user_id && !String(r.user_id).startsWith('anon_') ? 'Signed-in user' : 'Guest');
+          const sub = projectNameById(r.project_id) + ' · ' + timeAgo(r.created_at);
+          return `<div class="activity-item">
+            <div class="activity-icon">${reactionIcon(r.reaction_type)}</div>
+            <div class="activity-item-main">
+              <div class="activity-item-title"><strong>${esc(name)}</strong> ${esc(reactionLabel(r.reaction_type))}</div>
+              <div class="activity-item-sub">${esc(sub)}</div>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      // Comments (chat-style inbox with reply)
+      let comRes = await _supabase
+        .from('showcase_comments')
+        .select('id,project_id,parent_id,is_owner,commenter_name,commenter_role,comment_text,created_at')
+        .in('project_id', projectIds)
+        .order('created_at', { ascending: false })
+        .limit(100);
+      if (comRes.error) {
+        comRes = await _supabase
+          .from('showcase_comments')
+          .select('id,project_id,commenter_name,commenter_role,comment_text,created_at')
+          .in('project_id', projectIds)
+          .order('created_at', { ascending: false })
+          .limit(100);
+      }
+      const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+      const comments = (comRes.data || []).filter(c => new Date(c.created_at).getTime() > cutoff);
+      document.getElementById('commentsCount').textContent = comments.length ? String(comments.length) : '';
+      if (comments.length === 0) {
+        commentsEl.innerHTML = '<div class="activity-empty">No comments in the last 24 hours.</div>';
+      } else {
+        const top = comments.filter(c => !c.parent_id);
+        const repliesByParent = {};
+        comments.filter(c => c.parent_id).forEach(c => {
+          if (!repliesByParent[c.parent_id]) repliesByParent[c.parent_id] = [];
+          repliesByParent[c.parent_id].push(c);
+        });
+        const sortedTop = top.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        Object.values(repliesByParent).forEach(list => list.sort((a, b) => new Date(a.created_at) - new Date(b.created_at)));
+
+        const renderMsg = (cm, isReply) => {
+          const name = cm.commenter_name || 'Anonymous';
+          const role = cm.commenter_role || '';
+          const meta = timeAgo(cm.created_at) + ' · ' + projectNameById(cm.project_id);
+          return `<div class="chat-msg ${isReply ? 'reply' : ''}">
+            <div class="activity-av">${esc(initialsOf(name))}</div>
+            <div style="min-width:0;flex:1;">
+              <div class="chat-bubble ${cm.is_owner ? 'owner' : ''}">
+                <div class="chat-name">${esc(name)} ${cm.is_owner ? '<span class="chat-badge">YOU</span>' : (role ? `<span class="chat-role">${esc(role)}</span>` : '')}</div>
+                <div class="chat-text">${esc(cm.comment_text)}</div>
+                <div class="chat-meta">${esc(meta)}${!isReply && !cm.is_owner ? ` <button class="chat-reply-btn" onclick="toggleReplyBox(${cm.id})">Reply</button>` : ''}</div>
+              </div>
+              ${!isReply && !cm.is_owner ? `<div class="reply-box" id="replyBox-${cm.id}">
+                <input class="reply-input" id="replyInput-${cm.id}" maxlength="1000" placeholder="Reply as ${esc(currentUser.user_metadata?.full_name || 'Developer')}..." onkeydown="if(event.key==='Enter'){event.preventDefault();submitReply(${cm.id},${cm.project_id});}">
+                <button class="reply-send" id="replySend-${cm.id}" title="Send reply" onclick="submitReply(${cm.id},${cm.project_id})"><i class="fa-solid fa-paper-plane"></i></button>
+              </div>` : ''}
+            </div>
+          </div>`;
+        };
+
+        let html = '';
+        const rendered = new Set();
+        sortedTop.forEach(c => {
+          html += renderMsg(c, false);
+          rendered.add(c.id);
+          (repliesByParent[c.id] || []).forEach(r => {
+            html += renderMsg(r, true);
+            rendered.add(r.id);
+          });
+        });
+        comments.forEach(c => {
+          if (!rendered.has(c.id)) html += renderMsg(c, true);
+        });
+        commentsEl.innerHTML = html;
+      }
+    }
+
+    function toggleReplyBox(commentId) {
+      const box = document.getElementById('replyBox-' + commentId);
+      if (!box) return;
+      box.classList.toggle('open');
+      if (box.classList.contains('open')) {
+        const input = document.getElementById('replyInput-' + commentId);
+        if (input) input.focus();
+      }
+    }
+
+    async function submitReply(commentId, projectId) {
+      const input = document.getElementById('replyInput-' + commentId);
+      const text = (input?.value || '').trim();
+      if (!text) { showToast('Write a reply first', 'warning'); return; }
+      if (text.length > 1000) { showToast('Reply is too long', 'warning'); return; }
+      const btn = document.getElementById('replySend-' + commentId);
+      if (btn) btn.disabled = true;
+      const meta = currentUser.user_metadata || {};
+      const { error } = await _supabase
+        .from('showcase_comments')
+        .insert({
+          project_id: projectId,
+          parent_id: commentId,
+          commenter_name: meta.full_name || (currentUser.email || '').split('@')[0] || 'Developer',
+          commenter_role: meta.role || 'Developer',
+          comment_text: text
+        });
+      if (btn) btn.disabled = false;
+      if (error) {
+        console.error('Reply failed:', error.message);
+        const expired = /expired/i.test(error.message || '');
+        const denied = /owner/i.test(error.message || '');
+        showToast(expired ? 'This comment has expired.' : denied ? 'Only you can reply to comments on your projects.' : 'Could not send reply. Try again.', 'error');
+        return;
+      }
+      if (input) input.value = '';
+      showToast('Reply posted!', 'success');
+      loadActivity();
+    }
+
     // ================================================
     let notifOpen = false;
 
