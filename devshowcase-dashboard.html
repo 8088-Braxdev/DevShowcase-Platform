@@ -1175,6 +1175,13 @@
       background: rgba(255, 107, 107, 0.25);
     }
 
+    .btn-cancel:disabled,
+    .btn-delete:disabled {
+      opacity: 0.6;
+      cursor: wait;
+      transform: none;
+    }
+
     /* TOAST */
     .toast {
       position: fixed;
@@ -1191,9 +1198,11 @@
       z-index: 9999;
       opacity: 0;
       transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      text-align: center;
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
       backdrop-filter: none;
       pointer-events: none;
@@ -1633,7 +1642,11 @@
 
     @media(max-width:480px) {
       .stats-row {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .stat-card {
+        min-width: 0;
       }
 
       .table-head,
@@ -1651,6 +1664,27 @@
 
       .status-badge {
         display: none;
+      }
+
+      .delete-box {
+        padding: 26px 20px;
+      }
+
+      .modal-hdr {
+        padding: 18px 20px;
+      }
+
+      .modal-body-inner {
+        padding: 18px 20px;
+      }
+    }
+    @media(max-width:360px) {
+      .stats-row {
+        grid-template-columns: 1fr;
+      }
+
+      .stat-card {
+        padding: 18px 18px;
       }
     }
     /* Keep iOS from zooming form fields and pushing modals under the keyboard. */
@@ -1993,15 +2027,28 @@
   </div>
 
   <!-- DELETE CONFIRM -->
-  <div class="delete-confirm" id="deleteConfirm">
+  <div class="delete-confirm" id="deleteConfirm" role="dialog" aria-modal="true" aria-labelledby="deleteProjectTitle">
     <div class="delete-box">
       <div class="delete-icon"><i class="fa-solid fa-trash-can" style="color:var(--a3);"></i></div>
-      <div class="delete-title">Delete Project?</div>
+      <div class="delete-title" id="deleteProjectTitle">Delete Project?</div>
       <div class="delete-desc">This action cannot be undone. Your project will be permanently removed from DevShowcase.
       </div>
       <div class="delete-btns">
         <button class="btn-cancel" onclick="closeDeleteConfirm()">Cancel</button>
         <button class="btn-delete" onclick="confirmDelete()">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELETE ACCOUNT CONFIRM -->
+  <div class="delete-confirm" id="deleteAccountConfirm" role="dialog" aria-modal="true" aria-labelledby="deleteAccountTitle">
+    <div class="delete-box">
+      <div class="delete-icon"><i class="fa-solid fa-user-slash" style="color:var(--a3);"></i></div>
+      <div class="delete-title" id="deleteAccountTitle">Delete Account?</div>
+      <div class="delete-desc">This permanently deletes your account, projects, and data within 30 days. This action cannot be undone.</div>
+      <div class="delete-btns">
+        <button class="btn-cancel" id="deleteAccountCancel" onclick="closeDeleteAccount()">Cancel</button>
+        <button class="btn-delete" id="deleteAccountBtn" onclick="confirmDeleteAccount()">Delete Account</button>
       </div>
     </div>
   </div>
@@ -2295,14 +2342,20 @@ updateLocBanner();
       if (e.target === this) closeAddProject();
     });
 
+    document.getElementById('deleteAccountConfirm').addEventListener('click', function (e) {
+      if (e.target === this) closeDeleteAccount();
+    });
+
     window.addEventListener('popstate', () => {
-      if (document.getElementById('deleteConfirm').classList.contains('open')) closeDeleteConfirm(true);
+      if (document.getElementById('deleteAccountConfirm').classList.contains('open')) closeDeleteAccount(true);
+      else if (document.getElementById('deleteConfirm').classList.contains('open')) closeDeleteConfirm(true);
       else if (document.getElementById('addProjectModal').classList.contains('open')) closeAddProject(true);
     });
 
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      if (document.getElementById('deleteConfirm').classList.contains('open')) closeDeleteConfirm();
+      if (document.getElementById('deleteAccountConfirm').classList.contains('open')) closeDeleteAccount();
+      else if (document.getElementById('deleteConfirm').classList.contains('open')) closeDeleteConfirm();
       else if (document.getElementById('addProjectModal').classList.contains('open')) closeAddProject();
     });
 
@@ -2986,24 +3039,66 @@ const safeMsg = esc(n.message)
       window.location.href = 'index.html';
     }
 
-    async function requestDeleteAccount() {
-      if (!confirm('This permanently deletes your account and data within 30 days. Continue?')) return;
-
-      const { data: { session } } = await _supabase.auth.getSession();
-      if (!session) { showToast('Please sign in again', 'error'); return; }
-      const res = await fetch(`${SUPABASE_URL}/functions/v1/delete-account`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`,
-          'Content-Type': 'application/json'
+    function requestDeleteAccount() {
+      const modal = document.getElementById('deleteAccountConfirm');
+      if (!modal.classList.contains('open')) {
+        const sidebar = document.getElementById('sidebar');
+        if (sidebar && sidebar.classList.contains('open')) toggleSidebar();
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        if (history.state?.dsModal !== 'deleteAccountConfirm') {
+          history.pushState({ ...(history.state || {}), dsModal: 'deleteAccountConfirm' }, '');
         }
-      });
+      }
+    }
 
-      if (!res.ok) { showToast('Failed to delete account', 'error'); return; }
+    function closeDeleteAccount(fromPop = false) {
+      const modal = document.getElementById('deleteAccountConfirm');
+      if (!modal.classList.contains('open')) return;
+      const btn = document.getElementById('deleteAccountBtn');
+      if (btn.disabled) return;
+      modal.classList.remove('open');
+      document.body.style.overflow = '';
+      if (!fromPop && history.state?.dsModal === 'deleteAccountConfirm') history.back();
+    }
 
-      showToast('Account deleted', 'delete');
-      await _supabase.auth.signOut();
-      window.location.href = 'index.html';
+    async function confirmDeleteAccount() {
+      const modal = document.getElementById('deleteAccountConfirm');
+      if (!modal.classList.contains('open')) return;
+      const btn = document.getElementById('deleteAccountBtn');
+      const cancelBtn = document.getElementById('deleteAccountCancel');
+      if (btn.disabled) return;
+
+      btn.disabled = true;
+      cancelBtn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Deleting...';
+
+      const reset = () => {
+        btn.disabled = false;
+        cancelBtn.disabled = false;
+        btn.innerHTML = 'Delete Account';
+      };
+
+      try {
+        const { data: { session } } = await _supabase.auth.getSession();
+        if (!session) { reset(); closeDeleteAccount(); showToast('Please sign in again', 'error'); return; }
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/delete-account`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${session.access_token}`,
+            'Content-Type': 'application/json'
+          }
+        });
+
+        if (!res.ok) { reset(); showToast('Failed to delete account', 'error'); return; }
+
+        showToast('Account deleted', 'delete');
+        await _supabase.auth.signOut();
+        window.location.href = 'index.html';
+      } catch (err) {
+        reset();
+        showToast('Failed to delete account', 'error');
+      }
     }
     // ================================================
     // SIDEBAR TOGGLE

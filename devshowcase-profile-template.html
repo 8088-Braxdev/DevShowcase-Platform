@@ -1000,6 +1000,64 @@
         display: none;
       }
     }
+    /* SHARE LINK FALLBACK */
+    .share-link-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      z-index: 3000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      padding-top: max(20px, env(safe-area-inset-top, 0px));
+      padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+    }
+
+    .share-link-overlay.open {
+      display: flex;
+    }
+
+    .share-link-box {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 18px;
+      padding: 26px 22px;
+      text-align: center;
+    }
+
+    .share-link-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .share-link-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      color: var(--text);
+      font-family: 'Satoshi', sans-serif;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+
+    .share-link-close {
+      width: 100%;
+      padding: 11px;
+      border-radius: 10px;
+      background: var(--a1-strong);
+      border: none;
+      color: #fff;
+      font-family: 'Satoshi', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
   </style>
   <script src="/assets/js/error-monitor.js"></script>
 </head>
@@ -1557,7 +1615,17 @@ document.head.appendChild(ld);
         }
       } catch (e) { /* endelea */ }
 
-      prompt('Copy this link:', url);
+      const modal = document.getElementById('shareLinkModal');
+      const input = document.getElementById('shareLinkInput');
+      if (modal && input) {
+        input.value = url;
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        input.focus();
+        input.select();
+      } else {
+        showToast('<i class="fa-solid fa-circle-info" style="color:var(--a1);"></i> Copy failed. Long-press the share button to copy the link.');
+      }
     }
 
     function shareOnTwitter() {
@@ -1602,6 +1670,17 @@ document.head.appendChild(nr); document.getElementById("pageLoading").style.disp
     // ================================================
     // TOAST
     // ================================================
+    function closeShareLink() {
+      const modal = document.getElementById('shareLinkModal');
+      if (!modal) return;
+      modal.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeShareLink();
+    });
+
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.innerHTML = msg;
@@ -1622,6 +1701,13 @@ document.head.appendChild(nr); document.getElementById("pageLoading").style.disp
     checkSession();
     loadProfile();
   </script>
+  <div class="share-link-overlay" id="shareLinkModal" role="dialog" aria-modal="true" aria-labelledby="shareLinkTitle" onclick="if(event.target===this)closeShareLink()">
+    <div class="share-link-box">
+      <div class="share-link-title" id="shareLinkTitle">Copy this link</div>
+      <input class="share-link-input" id="shareLinkInput" readonly onclick="this.select()">
+      <button class="share-link-close" onclick="closeShareLink()">Close</button>
+    </div>
+  </div>
 </body>
 
 </html>
