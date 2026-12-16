@@ -1153,13 +1153,29 @@
       color: var(--muted);
     }
 
-    .form-footer a {
+    .auth-link {
+      background: none;
+      border: 0;
+      padding: 0;
+      font: inherit;
+      color: var(--a1);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .auth-link:hover {
+      text-decoration: underline;
+    }
+
+    .form-footer a,
+    .form-footer .auth-link {
       color: var(--a1);
       text-decoration: none;
       font-weight: 500;
     }
 
-    .form-footer a:hover {
+    .form-footer a:hover,
+    .form-footer .auth-link:hover {
       text-decoration: underline;
     }
 
@@ -1887,11 +1903,11 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
           </div>
         </div>
         <div style="text-align: right; margin-top: -8px; margin-bottom: 14px">
-          <a href="#" onclick="forgotPassword()" style="
+          <button type="button" class="auth-link" onclick="forgotPassword()" style="
                 color: var(--a1);
                 font-size: 0.78rem;
                 text-decoration: none;
-              ">Forgot Password?</a>
+              ">Forgot Password?</button>
         </div>
         <div class="captcha-box" id="captchaLogin" hidden></div>
         <button class="auth-submit" id="authSubmitBtn" onclick="submitAuth()">
@@ -1899,7 +1915,7 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
         </button>
         <div class="form-footer">
           Don't have an account?
-          <a href="#" onclick="switchTab('signup')">Create one free</a>
+          <button type="button" class="auth-link" onclick="switchTab('signup')">Create one free</button>
         </div>
       </div>
 
@@ -1993,7 +2009,7 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
         </div>
 
         <div class="form-footer" style="margin-top:14px;">
-          Already have an account? <a href="#" onclick="switchTab('login')">Sign in</a>
+          Already have an account? <button type="button" class="auth-link" onclick="switchTab('login')">Sign in</button>
         </div>
       </div> <!-- mwisho wa signupForm -->
 
