@@ -429,6 +429,7 @@
     .preview-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: 1fr;
       gap: 14px;
       padding: 20px;
     }
@@ -442,11 +443,23 @@
       cursor: pointer;
       display: flex;
       flex-direction: column;
+      min-width: 0;
+      text-decoration: none;
+      color: inherit;
     }
 
     .preview-card:hover {
       border-color: var(--border2);
       transform: translateY(-3px);
+    }
+
+    .preview-card.sk-card {
+      cursor: default;
+    }
+
+    .preview-card.sk-card:hover {
+      border-color: var(--border);
+      transform: none;
     }
 
     .pc-img {
@@ -479,18 +492,26 @@
       font-size: 0.78rem;
       font-weight: 600;
       margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .pc-sub {
       font-size: 0.68rem;
       color: var(--muted);
       margin-bottom: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .pc-tags {
       display: flex;
       gap: 4px;
       flex-wrap: wrap;
+      align-content: flex-start;
+      min-height: 40px;
     }
 
     .pc-tag {
@@ -1257,6 +1278,10 @@
         grid-template-columns: repeat(2, 1fr);
       }
 
+      .pc-tags {
+        min-height: 48px;
+      }
+
       .hero-ctas {
         flex-direction: column;
         align-items: center;
@@ -1452,7 +1477,14 @@
     }
     @media (max-width: 640px) {
       .btn { font-size: 0.9rem; }
-      .hero-badge { font-size: 0.8rem; }
+      .hero-badge {
+        font-size: 0.66rem;
+        letter-spacing: 0.6px;
+        padding: 6px 12px;
+        gap: 6px;
+        margin-bottom: 24px;
+        white-space: nowrap;
+      }
       .hero p { font-size: 1.05rem; }
       .pc-title { font-size: 0.88rem; }
       .pc-sub { font-size: 0.8rem; }
@@ -1467,6 +1499,14 @@
       .form-label { font-size: 0.88rem; }
       .form-footer { font-size: 0.86rem; }
       .auth-legal { font-size: 0.8rem; }
+    }
+
+    @media (max-width: 380px) {
+      .hero-badge {
+        font-size: 0.6rem;
+        letter-spacing: 0.3px;
+        padding: 6px 10px;
+      }
     }
 
     /* Keep iOS from zooming form fields and pushing the modal under the keyboard. */
@@ -1552,9 +1592,58 @@
                 margin-left: 8px;
               ">devshowcase.braxcode.com</span>
         </div>
-        <div class="preview-grid" id="heroPreviewGrid">
-          <div class="preview-card" style="display:flex;align-items:center;justify-content:center;min-height:160px;">
-            <i class="fa-solid fa-spinner fa-spin" style="color:var(--muted);font-size:1.2rem;"></i>
+        <div class="preview-grid" id="heroPreviewGrid" aria-busy="true">
+          <div class="preview-card sk-card" aria-hidden="true">
+            <div class="pc-img sk" style="border-radius:0;"></div>
+            <div class="pc-body">
+              <div class="sk" style="height:12px;width:75%;margin-bottom:6px;"></div>
+              <div class="sk" style="height:9px;width:50%;margin-bottom:10px;"></div>
+              <div class="sk" style="height:16px;width:56px;border-radius:100px;"></div>
+            </div>
+            <div class="pc-footer">
+              <span class="sk" style="width:34px;height:18px;border-radius:100px;"></span>
+              <span class="sk" style="width:34px;height:18px;border-radius:100px;"></span>
+              <span class="sk" style="width:34px;height:18px;border-radius:100px;"></span>
+            </div>
+          </div>
+          <div class="preview-card sk-card" aria-hidden="true">
+            <div class="pc-img sk" style="border-radius:0;"></div>
+            <div class="pc-body">
+              <div class="sk" style="height:12px;width:65%;margin-bottom:6px;"></div>
+              <div class="sk" style="height:9px;width:45%;margin-bottom:10px;"></div>
+              <div class="sk" style="height:16px;width:56px;border-radius:100px;"></div>
+            </div>
+            <div class="pc-footer">
+              <span class="sk" style="width:34px;height:18px;border-radius:100px;"></span>
+              <span class="sk" style="width:34px;height:18px;border-radius:100px;"></span>
+              <span class="sk" style="width:34px;height:18px;border-radius:100px;"></span>
+            </div>
+          </div>
+          <div class="preview-card sk-card" aria-hidden="true">
+            <div class="pc-img sk" style="border-radius:0;"></div>
+            <div class="pc-body">
+              <div class="sk" style="height:12px;width:80%;margin-bottom:6px;"></div>
+              <div class="sk" style="height:9px;width:55%;margin-bottom:10px;"></div>
+              <div class="sk" style="height:16px;width:56px;border-radius:100px;"></div>
+            </div>
+            <div class="pc-footer">
+              <span class="sk" style="width:34px;height:18px;border-radius:100px;"></span>
+              <span class="sk" style="width:34px;height:18px;border-radius:100px;"></span>
+              <span class="sk" style="width:34px;height:18px;border-radius:100px;"></span>
+            </div>
+          </div>
+          <div class="preview-card sk-card" aria-hidden="true">
+            <div class="pc-img sk" style="border-radius:0;"></div>
+            <div class="pc-body">
+              <div class="sk" style="height:12px;width:70%;margin-bottom:6px;"></div>
+              <div class="sk" style="height:9px;width:40%;margin-bottom:10px;"></div>
+              <div class="sk" style="height:16px;width:56px;border-radius:100px;"></div>
+            </div>
+            <div class="pc-footer">
+              <span class="sk" style="width:34px;height:18px;border-radius:100px;"></span>
+              <span class="sk" style="width:34px;height:18px;border-radius:100px;"></span>
+              <span class="sk" style="width:34px;height:18px;border-radius:100px;"></span>
+            </div>
           </div>
         </div>
 
@@ -2519,15 +2608,14 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
   // HERO PREVIEW
   // ================================================
   function buildHeroPreviewCard(p) {
-    const tech = (p.tech_stack || "").split(",").map((t) => t.trim()).filter(Boolean).slice(0, 3);
+    const tech = (p.tech_stack || "").split(",").map((t) => t.trim()).filter(Boolean).slice(0, 2);
     const icon = categoryIcons[p.category] || "fa-solid fa-code";
     const img = /^https?:\/\//i.test(p.image_url || "") ? p.image_url : "";
     const imgHTML = img
       ? `<img src="${esc(img)}" alt="${esc(p.project_name || "Project")}" loading="lazy" onerror="this.remove()">`
       : "";
     return `
-    <a class="preview-card" href="devshowcase-gallery.html?project=${Number(p.id)}"
-       style="display:block;text-decoration:none;color:inherit;">
+    <a class="preview-card" href="devshowcase-gallery.html?project=${Number(p.id)}">
       <div class="pc-img" style="background: linear-gradient(135deg, #ff6b5e22, #f5b94222);">
         <i class="${icon}" style="color:var(--a1);"></i>
         ${imgHTML}
@@ -2570,6 +2658,7 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
       .limit(50);
 
     if (error || !data || !data.length) {
+      grid.removeAttribute("aria-busy");
       grid.innerHTML =
         '<div class="preview-card" style="display:flex;align-items:center;justify-content:center;min-height:160px;color:var(--muted);font-size:0.8rem;">No projects yet</div>';
       return;
@@ -2578,6 +2667,7 @@ Sign up in seconds. You can add your location if you want to. It's optional, and
     // order changes every 6 hours, not on every reload
     const seed = Math.floor(Date.now() / (1000 * 60 * 60 * 6));
     grid.innerHTML = seededShuffle(data, seed).slice(0, 4).map(buildHeroPreviewCard).join("");
+    grid.removeAttribute("aria-busy");
   }
 
   // reload at most once per 1.5s when the table changes
