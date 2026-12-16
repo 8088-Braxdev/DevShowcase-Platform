@@ -1,54 +1,69 @@
-# DevShowcase Platform
+# DevShowcase
 
-Static HTML/CSS/JS site on Vercel, Supabase for Auth/Postgres/Storage, and three Vercel Serverless Functions in `api/`.
+A platform where developers showcase their projects and get discovered by clients worldwide.
 
-## Security hardening branch
+Static HTML/CSS/JS frontend hosted on Vercel, with Supabase for Auth, Postgres, and Storage. Serverless functions in `api/` handle chat, profile metadata, and the sitemap.
 
-This branch adds:
+## Pages
 
-- RLS policies, column privileges, write guards, input constraints, and storage policies: `supabase/migrations/20261216000000_security_hardening.sql`.
-- Atomic reaction RPC `toggle_reaction` (replaces `react_to_project` and removes client-supplied `p_delta`).
-- Server-side view recording and notification triggers; clients no longer insert notifications or profile views directly.
-- `latitude` / `longitude` removed from public project reads and from client metadata writes.
-- Image uploads restricted to JPG/PNG/WebP, max 2MB, in per-user folders with random names.
-- Security headers + CSP and `/dashboard` redirect in `vercel.json`; old Netlify `_redirects` removed.
-- `/api/chat`: distributed rate limit support (Upstash Redis REST), user-only history, `x-real-ip` only.
-- `/api/profile-meta`: fixed site origin (no Host / X-Forwarded-* fetch base).
-- `/api/sitemap`: paginated fetch and XML escaping.
-- Missing `delete-account` Edge Function added in `supabase/functions/delete-account/index.ts`.
+| Page | Purpose |
+| --- | --- |
+| `index.html` | Landing page with live project preview, auth modal, and signup flow |
+| `devshowcase-gallery.html` | Public project gallery, project modal, reactions, and comments |
+| `devshowcase-developers.html` | Developer directory with search and filters |
+| `devshowcase-dashboard.html` | Signed-in dashboard: profile, projects, notifications, account |
+| `devshowcase-profile-template.html` | Public developer profile page |
+| `devshowcase-help.html` | Help and FAQ |
+| `devshowcase-legal.html` | Privacy Policy and Terms |
+| `404.html` | Not-found page |
 
-## Apply in this order (important)
+Routes: `/dashboard` redirects to `devshowcase-dashboard.html`; `/api/profile-meta?u=<user_id>` serves profile meta tags; `/api/sitemap` serves the sitemap; `/api/chat` serves the support chat.
 
-The new frontend calls `toggle_reaction` and `record_project_view`, and stops direct writes to some tables. Apply the database migration **before** merging/deploying this branch to production.
+## Backend
 
-1. Apply the migration:
-   - Supabase Dashboard -> SQL Editor -> paste `supabase/migrations/20261216000000_security_hardening.sql` -> Run, or
-   - `supabase db push` if the project is linked to the Supabase CLI.
-2. Deploy the Edge Function (needs Supabase CLI login or Dashboard):
-   - `supabase functions deploy delete-account`
-   - `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided by the Supabase Edge Function runtime.
-3. Set Vercel environment variables (Project -> Settings -> Environment Variables):
-   - `GROQ_KEY_1`, `GROQ_KEY_2` (already used by `/api/chat`)
-   - Optional shared rate limit: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`
-   - Optional global daily chat cap: `CHAT_DAILY_LIMIT` (for example `5000`; `0` or unset = off)
-4. Deploy / merge the branch.
-5. Configure Supabase Auth settings in the Dashboard (not code):
-   - Email provider: minimum password length 10, leaked-password protection ON.
-   - OTP expiry 3600 seconds.
-   - Rate limits: sign in 30/hour, token verify 30/hour, signup 10/hour, recovery 3/hour.
-   - Turn on automated backups / PITR if the project plan supports it.
+- **Supabase project:** `https://embhkmxkuprdjkspsdii.supabase.co` (publishable key is embedded in the client pages; it is not a secret).
+- **Database migration:** `supabase/migrations/20261216000000_security_hardening.sql`. It contains RLS policies, column privileges, write guards, input constraints, storage bucket limits and policies, the atomic `toggle_reaction` and `record_project_view` RPCs, and notification triggers. It is already applied to production. For a new environment, run it in the Supabase SQL Editor before deploying.
+- **Edge Function:** `supabase/functions/delete-account/index.ts`. Deploy with `supabase functions deploy delete-account`. `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided by the Supabase runtime.
+- **Image uploads:** JPG, PNG, or WebP only, max 2 MB. Files are stored under `<user_id>/...` in the `avatars` and `project-images` buckets with random names.
 
-## Post-deploy smoke test
+## Environment variables (Vercel)
+
+Set these in Project → Settings → Environment Variables:
+
+| Name | Required | Notes |
+| --- | --- | --- |
+| `GROQ_KEY_1`, `GROQ_KEY_2` | Yes | Used by `/api/chat` (fallback keys) |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional | Shared distributed rate limit for `/api/chat` |
+| `CHAT_DAILY_LIMIT` | Optional | Global daily chat cap, e.g. `5000`. `0` or unset means off |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Optional | Kept for older setups; the API functions use a fixed origin and the publishable key |
+
+After changing environment variables, redeploy the latest Production deployment.
+
+## Local preview
+
+The site is static. Serve the repo root with any static server, for example:
+
+```bash
+python3 -m http.server 3000
+```
+
+The `api/` functions need Vercel (`vercel dev`) or the deployed site.
+
+## Security notes
+
+- Never commit secrets. `.env*` files are ignored.
+- `/api/chat` rate limit uses Upstash when configured and falls back to in-memory otherwise.
+- CSP and security headers are set in `vercel.json`.
+- Reaction counts, view counts, and project writes are protected on the database side (RPCs, triggers, RLS).
+- Profile location coordinates are not exposed in public project reads.
+- Supabase Auth settings (email confirmation, password length, rate limits, leaked-password protection where the plan allows) are configured in the Supabase Dashboard, not in code.
+
+## Smoke test after deploy
 
 - `GET /dashboard` redirects to `/devshowcase-dashboard.html`.
-- Gallery loads, with no `latitude` / `longitude` in the network response.
-- Reaction toggle increments and decrements by exactly 1; repeat quickly does not double-count.
-- Comment posts, appears in the list, and creates one notification for the project owner.
-- Opening a project creates a profile view + one notification (rate-limited to once per 10 minutes per project).
-- Image and avatar upload work only for JPG/PNG/WebP up to 2MB; files land under `<user_id>/...` in Storage.
+- Home page preview cards load 4 projects with real images and open the matching gallery project.
+- Gallery loads; reactions toggle by exactly 1; comments post and notify the project owner.
+- Image and avatar upload work for JPG/PNG/WebP up to 2 MB.
 - Profile save, project add/edit/delete, and notifications "mark read" work.
-- Delete Account calls the Edge Function and returns 200, then signs the user out.
-
-## Environment files
-
-No secrets are committed. `.env*` files are ignored. See `.env.example` for variable names only.
+- Chat rate limit returns `429` after the allowed number of messages.
+- Delete Account calls the Edge Function, returns `200`, and signs the user out.

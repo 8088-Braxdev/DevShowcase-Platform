@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
   <!-- SEO META — Dynamic -->
   <title id="metaTitle">Developer Profile — DevShowcase</title>
@@ -871,6 +871,10 @@
     }
 
     /* RESPONSIVE */
+    .toast {
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+
     @media (max-width: 900px) {
       .profile-stats {
         grid-template-columns: repeat(2, 1fr);
