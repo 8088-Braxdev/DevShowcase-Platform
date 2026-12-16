@@ -21,6 +21,12 @@ Routes: `/dashboard` redirects to `devshowcase-dashboard.html`; `/api/profile-me
 
 ## Installable app (PWA)
 
+### Self-hosted assets
+
+Fonts (Satoshi, JetBrains Mono), the Font Awesome icon subset, and Supabase JS are stored in `assets/` and `vendor/`. Pages do not load fonts, icons, or scripts from third-party CDNs. The CSP in `vercel.json` allows only self-hosted scripts, styles, and fonts.
+
+`assets/css/icons.css` and the Font Awesome fonts contain only the icons used today. If you add a new `fa-*` icon to a page, add its rule to `assets/css/icons.css` and its glyph to the matching font file, or the icon will not show.
+
 `manifest.webmanifest` and the icons in `icons/` make the site installable from Chrome and Safari. On Android, use Chrome menu → **Install app** (or **Add to Home screen**). On iPhone, use Safari Share → **Add to Home Screen**. Installed pages open in standalone mode with a dark status bar. There is no service worker, so offline caching is not enabled yet.
 
 ## Backend
@@ -57,7 +63,7 @@ The `api/` functions need Vercel (`vercel dev`) or the deployed site.
 
 - Never commit secrets. `.env*` files are ignored.
 - `/api/chat` rate limit uses Upstash when configured and falls back to in-memory otherwise.
-- CSP and security headers are set in `vercel.json`.
+- CSP and security headers are set in `vercel.json`. CSP allows no third-party scripts, styles, or fonts.
 - Reaction counts, view counts, and project writes are protected on the database side (RPCs, triggers, RLS).
 - Profile location coordinates are not exposed in public project reads.
 - Supabase Auth settings (email confirmation, password length, rate limits, leaked-password protection where the plan allows) are configured in the Supabase Dashboard, not in code.
