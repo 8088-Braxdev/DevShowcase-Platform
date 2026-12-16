@@ -285,6 +285,22 @@
       transform: translateY(-3px);
     }
 
+    .card.sk-card {
+      transition: none;
+    }
+
+    .card.sk-card:hover {
+      border-color: var(--border);
+      background: var(--bg2);
+      transform: none;
+    }
+
+    .sk-line {
+      height: 11px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
     .thumb {
       width: 100%;
       height: 140px;
@@ -601,11 +617,7 @@
     </select>
   </div>
 
-  <div class="grid" id="grid">
-    <div class="state">
-      <div class="spinner"></div>Loading developers...
-    </div>
-  </div>
+  <div class="grid" id="grid"></div>
   <div class="more-wrap" id="moreWrap" style="display:none"><button class="btn btn-ghost" id="moreBtn">Show
       more</button></div>
 
@@ -704,6 +716,37 @@
       view = list; visible = PAGE; render();
     }
 
+    function skeletonCard() {
+      return `<article class="card sk-card" aria-hidden="true">
+        <div class="sk" style="height:140px;border-radius:0;"></div>
+        <div class="body">
+          <div class="who">
+            <div class="sk av" style="border:none;"></div>
+            <div style="flex:1;">
+              <div class="sk sk-line" style="width:60%;height:13px;"></div>
+              <div class="sk sk-line" style="width:40%;height:9px;margin-bottom:0;"></div>
+            </div>
+          </div>
+          <div class="sk sk-line" style="width:34%;height:9px;"></div>
+          <div class="sk sk-line" style="width:100%;"></div>
+          <div class="sk sk-line" style="width:78%;margin-bottom:12px;"></div>
+          <div class="tags">
+            <span class="sk" style="height:22px;width:50px;border-radius:100px;"></span>
+            <span class="sk" style="height:22px;width:64px;border-radius:100px;"></span>
+            <span class="sk" style="height:22px;width:46px;border-radius:100px;"></span>
+          </div>
+          <div class="stats">
+            <span class="sk" style="height:10px;width:72px;"></span>
+            <span class="sk" style="height:10px;width:82px;"></span>
+          </div>
+          <div class="actions">
+            <span class="sk" style="height:36px;flex:1;border-radius:9px;"></span>
+            <span class="sk" style="height:36px;flex:1;border-radius:9px;"></span>
+          </div>
+        </div>
+      </article>`;
+    }
+
     function card(d) {
       const initials = esc(d.name.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2) || "D");
       const thumb = safeUrl(d.img)
@@ -760,6 +803,7 @@
     }
 
     async function load() {
+      $("grid").innerHTML = Array.from({ length: 8 }, skeletonCard).join("");
       const COLUMNS = "user_id,dev_name,dev_role,dev_bio,dev_whatsapp,dev_avatar_url,country,country_code,image_url,tech_stack,likes,fire,clap,created_at,updated_at";
       let rows = [];
       let error = null;

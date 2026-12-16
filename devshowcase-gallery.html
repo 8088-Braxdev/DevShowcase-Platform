@@ -370,6 +370,24 @@
       flex-direction: column;
     }
 
+    .project-card.sk-card {
+      cursor: default;
+      animation: none;
+    }
+
+    .project-card.sk-card:hover {
+      transform: none;
+      border-color: var(--border);
+      background: var(--bg2);
+      box-shadow: none;
+    }
+
+    .sk-line {
+      height: 11px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
     @keyframes fadeUp {
       from {
         opacity: 0;
@@ -1174,12 +1192,7 @@
   </div>
 
   <!-- GALLERY -->
-  <div class="gallery" id="gallery">
-    <div class="loading">
-      <div class="spinner"></div>
-      <p>Loading projects...</p>
-    </div>
-  </div>
+  <div class="gallery" id="gallery"></div>
 
   <!-- ===== PROJECT MODAL ===== -->
   <div class="modal-overlay" id="projectModal">
@@ -1247,6 +1260,7 @@
     // LOAD PROJECTS
     // ================================================
     async function loadProjects() {
+      renderSkeletons(8);
       // 1. Jaribu kupata ID ya mtu aliyelogin
       try {
         const { data: { session } } = await _supabase.auth.getSession();
@@ -1321,6 +1335,44 @@
     // ================================================
     // RENDER
     // ================================================
+    function skeletonCard() {
+      return `
+    <div class="project-card sk-card" aria-hidden="true">
+      <div class="sk" style="height:200px;border-radius:0;"></div>
+      <div class="card-body">
+        <div class="card-top">
+          <div class="dev-info" style="flex:1;">
+            <div class="sk" style="width:28px;height:28px;border-radius:50%;flex-shrink:0;"></div>
+            <div style="flex:1;">
+              <div class="sk sk-line" style="width:45%;"></div>
+              <div class="sk sk-line" style="width:30%;height:9px;margin-bottom:0;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="sk" style="height:16px;width:65%;margin:4px 0 10px;"></div>
+        <div class="sk sk-line" style="width:100%;"></div>
+        <div class="sk sk-line" style="width:82%;margin-bottom:16px;"></div>
+        <div class="tech-tags">
+          <div class="sk" style="height:20px;width:54px;border-radius:100px;"></div>
+          <div class="sk" style="height:20px;width:66px;border-radius:100px;"></div>
+          <div class="sk" style="height:20px;width:44px;border-radius:100px;"></div>
+        </div>
+        <div class="card-footer">
+          <div class="reactions">
+            <span class="sk" style="height:28px;width:50px;border-radius:100px;"></span>
+            <span class="sk" style="height:28px;width:50px;border-radius:100px;"></span>
+            <span class="sk" style="height:28px;width:50px;border-radius:100px;"></span>
+          </div>
+          <span class="sk" style="height:28px;width:66px;border-radius:100px;"></span>
+        </div>
+      </div>
+    </div>`;
+    }
+
+    function renderSkeletons(count) {
+      document.getElementById('gallery').innerHTML = Array.from({ length: count }, skeletonCard).join('');
+    }
+
     function renderProjects(projects) {
       const gallery = document.getElementById('gallery');
 
