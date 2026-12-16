@@ -65,6 +65,19 @@ python3 -m http.server 3000
 
 The `api/` functions need Vercel (`vercel dev`) or the deployed site.
 
+## Automated checks
+
+No dependencies to install; use Node 22+ (CI uses Node 22).
+
+```bash
+node scripts/check.mjs
+node --test
+```
+
+- `scripts/check.mjs` validates the JSON configs, inline and external JS syntax, local asset references, security headers, absence of browser popups (`alert`/`confirm`/`prompt`), and the service worker precache list when `sw.js` exists.
+- `node --test` runs the API handler tests in `tests/api.test.mjs` (origin checks, payload validation, sanitization, and rate limits for `/api/log-error` and `/api/chat`).
+- GitHub Actions runs both on every pull request and on pushes to `main` (`.github/workflows/ci.yml`).
+
 ## Security notes
 
 - Never commit secrets. `.env*` files are ignored.
