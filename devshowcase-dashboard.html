@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Dashboard — DevShowcase</title>
 <meta name="robots" content="noindex">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -184,7 +184,28 @@
     .sidebar-bottom {
       margin-top: auto;
       padding: 16px;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
       border-top: 1px solid var(--border);
+    }
+
+    .sidebar-legal {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 7px 6px;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      text-align: center;
+      text-decoration: none;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .sidebar-legal:hover {
+      color: var(--text);
+      background: var(--glass);
     }
 
     .profile-mini {
@@ -812,6 +833,10 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
+      padding-top: max(20px, env(safe-area-inset-top, 0px));
+      padding-right: max(20px, env(safe-area-inset-right, 0px));
+      padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+      padding-left: max(20px, env(safe-area-inset-left, 0px));
     }
 
     .modal-overlay.open {
@@ -825,6 +850,7 @@
       border: 1px solid var(--border2);
       border-radius: 22px;
       max-height: 90vh;
+      max-height: calc(100dvh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
       overflow-y: auto;
       animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
     }
@@ -1028,6 +1054,10 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
+      padding-top: max(20px, env(safe-area-inset-top, 0px));
+      padding-right: max(20px, env(safe-area-inset-right, 0px));
+      padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+      padding-left: max(20px, env(safe-area-inset-left, 0px));
     }
 
     .delete-confirm.open {
@@ -1035,11 +1065,14 @@
     }
 
     .delete-box {
+      width: 100%;
+      max-width: 360px;
+      max-height: calc(100dvh - 40px);
+      overflow-y: auto;
       background: var(--bg2);
       border: 1px solid rgba(255, 107, 107, 0.3);
       border-radius: 18px;
       padding: 36px;
-      max-width: 360px;
       text-align: center;
       animation: popIn 0.3s ease both;
     }
@@ -1108,6 +1141,7 @@
     .toast {
       position: fixed;
       bottom: 24px;
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
       left: 50%;
       transform: translateX(-50%) translateY(80px);
       padding: 12px 24px;
@@ -1293,6 +1327,14 @@
         display: none;
       }
     }
+    /* Keep iOS from zooming form fields and pushing modals under the keyboard. */
+    @media(max-width:768px) {
+      input,
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+    }
   </style>
 </head>
 
@@ -1342,6 +1384,9 @@
           <div class="p-role" style="color:var(--a3);">Delete Account</div>
         </div>
       </div>
+      <a class="sidebar-legal" href="devshowcase-legal.html" target="_blank" rel="noopener">
+        <i class="fa-solid fa-shield-halved"></i> Privacy Policy &amp; Terms
+      </a>
     </div>
   </aside>
 
@@ -1867,21 +1912,40 @@ updateLocBanner();
     // ADD PROJECT MODAL
     // ================================================
     function openAddProject() {
-      document.getElementById('addProjectModal').classList.add('open');
+      const modal = document.getElementById('addProjectModal');
+      const wasOpen = modal.classList.contains('open');
+      modal.classList.add('open');
       document.body.style.overflow = 'hidden';
+      if (!wasOpen && history.state?.dsModal !== 'addProject') {
+        history.pushState({ ...(history.state || {}), dsModal: 'addProject' }, '');
+      }
     }
 
-    function closeAddProject() {
-      document.getElementById('addProjectModal').classList.remove('open');
+    function closeAddProject(fromPop = false) {
+      const modal = document.getElementById('addProjectModal');
+      if (!modal.classList.contains('open')) return;
+      modal.classList.remove('open');
       document.body.style.overflow = '';
       editTargetId = null;
       document.getElementById('submitProjectBtn').innerHTML = '<i class="fa-solid fa-rocket"></i> Publish Project';
       document.querySelector('.modal-hdr-title').textContent = 'Add New Project';
+      if (!fromPop && history.state?.dsModal === 'addProject') history.back();
     }
 
 
     document.getElementById('addProjectModal').addEventListener('click', function (e) {
       if (e.target === this) closeAddProject();
+    });
+
+    window.addEventListener('popstate', () => {
+      if (document.getElementById('deleteConfirm').classList.contains('open')) closeDeleteConfirm(true);
+      else if (document.getElementById('addProjectModal').classList.contains('open')) closeAddProject(true);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (document.getElementById('deleteConfirm').classList.contains('open')) closeDeleteConfirm();
+      else if (document.getElementById('addProjectModal').classList.contains('open')) closeAddProject();
     });
 
     // IMAGE PREVIEW
@@ -2037,11 +2101,17 @@ updateLocBanner();
     function openDeleteConfirm(id) {
       deleteTargetId = id;
       document.getElementById('deleteConfirm').classList.add('open');
+      if (history.state?.dsModal !== 'deleteConfirm') {
+        history.pushState({ ...(history.state || {}), dsModal: 'deleteConfirm' }, '');
+      }
     }
 
-    function closeDeleteConfirm() {
+    function closeDeleteConfirm(fromPop = false) {
+      const modal = document.getElementById('deleteConfirm');
+      if (!modal.classList.contains('open')) return;
       deleteTargetId = null;
-      document.getElementById('deleteConfirm').classList.remove('open');
+      modal.classList.remove('open');
+      if (!fromPop && history.state?.dsModal === 'deleteConfirm') history.back();
     }
 
     async function confirmDelete() {
