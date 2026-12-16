@@ -22,10 +22,11 @@
   <link
     href="/assets/css/fonts.css"
     rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/theme.css">
 
   <link rel="stylesheet" href="/assets/css/icons.css">
   <link rel="shortcut icon" href="favicon.png" type="image/x-icon">
-  <meta name="theme-color" content="#0A0A0C" />
+  <meta name="theme-color" content="#0B0B0E" />
   <meta name="color-scheme" content="dark" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -41,25 +42,27 @@
 
   <style>
     :root {
-      --bg: #0A0A0C;
-      --bg2: #131316;
-      --bg3: #1B1B1F;
-      --bg4: #232328;
+      --bg: #0B0B0E;
+      --bg2: #151518;
+      --bg3: #1E1E23;
+      --bg4: #29292F;
       --glass: rgba(255, 255, 255, 0.04);
       --glass2: rgba(255, 255, 255, 0.07);
       --border: rgba(255, 255, 255, 0.08);
       --border2: rgba(255, 255, 255, 0.14);
       --border3: rgba(255, 255, 255, 0.2);
-      --accent: #06D6A0;
-      --accent2: #D97757;
-      --accent3: #E89A7D;
-      --a1: #D97757;
-      --a2: #06D6A0;
-      --a3: #FF6B6B;
-      --a4: #FFD166;
-      --text: #F5F3EF;
-      --muted: #8B8680;
-      --muted2: #A8A29A;
+      --accent: #2ED3A6;
+      --accent2: #FF6B5E;
+      --accent3: #FF9A8F;
+      --a1: #FF6B5E;
+      --a1-strong: #D92D20;
+      --a1-hover: #C92A20;
+      --a2: #F5B942;
+      --a3: #FF8A80;
+      --a4: #F5B942;
+      --text: #F7F4F2;
+      --muted: #9A948F;
+      --muted2: #BDB6B0;
     }
 
     * {
@@ -92,8 +95,8 @@
       z-index: -1;
       pointer-events: none;
       background:
-        radial-gradient(1000px 560px at 15% -10%, rgba(217, 119, 87, 0.16), transparent 62%),
-        radial-gradient(820px 480px at 92% 0%, rgba(6, 214, 160, 0.07), transparent 60%),
+        radial-gradient(1000px 560px at 15% -10%, rgba(255, 107, 94, 0.16), transparent 62%),
+        radial-gradient(820px 480px at 92% 0%, rgba(245, 185, 66, 0.06), transparent 60%),
         linear-gradient(180deg, rgba(255, 255, 255, 0.015), transparent 35%);
     }
 
@@ -103,7 +106,7 @@
       top: 0;
       z-index: 1000;
       padding: 0 5%;
-      background: rgba(10, 10, 12, 0.96);
+      background: rgba(11, 11, 14, 0.96);
       backdrop-filter: none;
       border-bottom: 1px solid var(--border);
       display: flex;
@@ -157,14 +160,14 @@
     }
 
     .btn-accent {
-      background: var(--a1);
+      background: var(--a1-strong);
       border: none;
       color: #fff;
       font-weight: 600;
     }
 
     .btn-accent:hover {
-      background: #C4623F;
+      background: var(--a1-hover);
       transform: translateY(-1px);
       box-shadow: none;
     }
@@ -183,8 +186,8 @@
       gap: 6px;
       padding: 6px 14px;
       border-radius: 100px;
-      background: rgba(217, 119, 87, 0.08);
-      border: 1px solid rgba(217, 119, 87, 0.2);
+      background: rgba(255, 107, 94, 0.08);
+      border: 1px solid rgba(255, 107, 94, 0.2);
       font-family: 'JetBrains Mono', sans-serif;
       font-size: 0.72rem;
       color: var(--a1);
@@ -320,8 +323,8 @@
 
     .filter-btn:hover,
     .filter-btn.active {
-      background: rgba(217, 119, 87, 0.08);
-      border-color: rgba(217, 119, 87, 0.3);
+      background: rgba(255, 107, 94, 0.08);
+      border-color: rgba(255, 107, 94, 0.3);
       color: var(--a1);
     }
 
@@ -339,7 +342,7 @@
 
     .sort-select:hover,
     .sort-select:focus {
-      border-color: rgba(217, 119, 87, 0.3);
+      border-color: rgba(255, 107, 94, 0.3);
       color: var(--a1);
     }
 
@@ -431,13 +434,13 @@
       width: 28px;
       height: 28px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      background: linear-gradient(135deg, var(--a1-strong), var(--a1));
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 0.65rem;
       font-weight: 700;
-      color: #000;
+      color: #fff;
       font-family: 'Satoshi', sans-serif;
       flex-shrink: 0;
     }
@@ -477,8 +480,8 @@
     .tech-tag {
       padding: 3px 10px;
       border-radius: 100px;
-      background: rgba(217, 119, 87, 0.1);
-      border: 1px solid rgba(217, 119, 87, 0.2);
+      background: rgba(255, 107, 94, 0.1);
+      border: 1px solid rgba(255, 107, 94, 0.2);
       font-family: 'Satoshi', sans-serif;
       font-size: 0.65rem;
       color: var(--accent2);
@@ -549,7 +552,7 @@
     .reaction-btn.rx-clap.reacted {
       background: rgba(255, 209, 102, 0.1);
       border-color: rgba(255, 209, 102, 0.35);
-      color: #FFD166;
+      color: #F5B942;
     }
 
     .card-actions {
@@ -778,12 +781,12 @@
     }
 
     .btn-live {
-      background: var(--a1);
+      background: var(--a1-strong);
       color: #fff;
     }
 
     .btn-live:hover {
-      background: #C2653F;
+      background: var(--a1-hover);
     }
 
     .btn-wa {
@@ -928,7 +931,7 @@
       align-self: flex-end;
       padding: 9px 20px;
       border-radius: 8px;
-      background: var(--a1);
+      background: var(--a1-strong);
       color: #fff;
       border: none;
       font-weight: 600;
@@ -939,7 +942,7 @@
     }
 
     .comment-submit:hover {
-      background: #C2653F;
+      background: var(--a1-hover);
     }
 
     /* LOADING */
@@ -1104,7 +1107,7 @@
   <nav>
     <a href="index.html" class="nav-logo">
       <div
-        style="width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--a1),var(--a2));display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',sans-serif;font-size:0.78rem;font-weight:700;color:#fff;flex-shrink:0;">
+        style="width:34px;height:34px;border-radius:9px;background: linear-gradient(135deg, var(--a1-strong), var(--a1));display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',sans-serif;font-size:0.78rem;font-weight:700;color:#fff;flex-shrink:0;">
         <img src="favicon.png" style="width:100%;height:100%;object-fit:contain;border-radius:9px;">
       </div>
       <span class="nav-logo-text">DevShowcase</span>
@@ -1494,7 +1497,7 @@
 
       document.getElementById('modalTitle').textContent = p.project_name;
       document.getElementById('modalDev').innerHTML = `
-    <div style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));display:flex;align-items:center;justify-content:center;font-size:0.6rem;font-weight:700;color:#fff;">${esc((p.dev_name || 'D').slice(0, 2).toUpperCase())}</div>
+    <div style="width:24px;height:24px;border-radius:50%;background: linear-gradient(135deg, var(--a1-strong), var(--a1));display:flex;align-items:center;justify-content:center;font-size:0.6rem;font-weight:700;color:#fff;">${esc((p.dev_name || 'D').slice(0, 2).toUpperCase())}</div>
     <span style="font-size:0.82rem;color:var(--muted2);">${esc(p.dev_name)} · ${esc(p.dev_role || 'Developer')}</span>`;
 
       const modalImg = safeUrl(p.image_url);
