@@ -2,6 +2,8 @@
 
 A platform where developers showcase their projects and get discovered by clients worldwide.
 
+For the full status, handover notes, and remaining setup steps, see [`HANDOVER.md`](HANDOVER.md).
+
 Static HTML/CSS/JS frontend hosted on Vercel, with Supabase for Auth, Postgres, and Storage. Serverless functions in `api/` handle chat, profile metadata, and the sitemap.
 
 ## Pages

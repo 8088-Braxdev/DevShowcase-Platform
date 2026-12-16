@@ -528,17 +528,24 @@
       padding: 8px 12px;
       border-top: 1px solid var(--border);
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       gap: 6px;
       margin-top: auto;
     }
 
     .pc-reaction {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       font-size: 0.65rem;
       padding: 3px 7px;
       border-radius: 100px;
       background: var(--glass);
       border: 1px solid var(--border);
       color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* ── STATS STRIP ── */
@@ -1275,7 +1282,9 @@
       }
 
       .preview-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 14px;
+        gap: 10px;
       }
 
       .pc-tags {
@@ -1489,7 +1498,8 @@
       .pc-title { font-size: 0.88rem; }
       .pc-sub { font-size: 0.8rem; }
       .pc-tag { font-size: 0.72rem; }
-      .pc-reaction { font-size: 0.76rem; }
+      .pc-footer { padding: 8px 8px; gap: 4px; }
+      .pc-reaction { font-size: 0.68rem; padding: 2px 6px; gap: 3px; }
       .stat-label { font-size: 0.82rem; }
       .section-tag { font-size: 0.8rem; }
       .section-sub { font-size: 1.02rem; }
@@ -1506,6 +1516,22 @@
         font-size: 0.6rem;
         letter-spacing: 0.3px;
         padding: 6px 10px;
+      }
+
+      .preview-grid {
+        padding: 10px;
+        gap: 8px;
+      }
+
+      .pc-footer {
+        padding: 8px 6px;
+        gap: 3px;
+      }
+
+      .pc-reaction {
+        font-size: 0.62rem;
+        padding: 2px 5px;
+        gap: 2px;
       }
     }
 
