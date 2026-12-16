@@ -29,7 +29,9 @@ Fonts (Satoshi, JetBrains Mono), the Font Awesome icon subset, and Supabase JS a
 
 `assets/css/icons.css` and the Font Awesome fonts contain only the icons used today. If you add a new `fa-*` icon to a page, add its rule to `assets/css/icons.css` and its glyph to the matching font file, or the icon will not show.
 
-`manifest.webmanifest` and the icons in `icons/` make the site installable from Chrome and Safari. On Android, use Chrome menu → **Install app** (or **Add to Home screen**). On iPhone, use Safari Share → **Add to Home Screen**. Installed pages open in standalone mode with a dark status bar. There is no service worker, so offline caching is not enabled yet.
+`manifest.webmanifest` and the icons in `icons/` make the site installable from Chrome and Safari. On Android, use Chrome menu → **Install app** (or **Add to Home screen**). On iPhone, use Safari Share → **Add to Home Screen**. Installed pages open in standalone mode with a dark status bar.
+
+`sw.js` (registered by `assets/js/pwa.js` on every page) caches the pages, styles, fonts, icons, and self-hosted scripts for offline use. Page navigations are network-first so fresh HTML wins when online; static assets are stale-while-revalidate. Supabase, `/api/`, and cross-origin requests are never cached. Bump `CACHE_VERSION` in `sw.js` when changing the precache list. `/sw.js` is served with `Cache-Control: no-cache` from `vercel.json` so updates reach browsers quickly.
 
 ## Backend
 
