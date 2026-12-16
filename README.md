@@ -32,9 +32,10 @@ Fonts (Satoshi, JetBrains Mono), the Font Awesome icon subset, and Supabase JS a
 ## Backend
 
 - **Supabase project:** `https://embhkmxkuprdjkspsdii.supabase.co` (publishable key is embedded in the client pages; it is not a secret).
-- **Database migrations:** run both files in the Supabase SQL Editor in order before deploying:
+- **Database migrations:** run these files in the Supabase SQL Editor in order before deploying:
   1. `supabase/migrations/20261216000000_security_hardening.sql` — RLS policies, column privileges, write guards, input constraints, storage bucket limits and policies, the atomic `toggle_reaction` and `record_project_view` RPCs, and notification triggers.
   2. `supabase/migrations/20261216000200_rate_limits.sql` — private `rate_limit_buckets` table, `consume_rate_limit()`, reaction rate limits (30/min and 240/hour per user, 10/min per user + project), and comment rate limits (5 per 10 min per commenter, 3 per 10 min per commenter + project, 30 per 10 min per project). It also stores `auth.uid()` on signed-in comments.
+  3. `supabase/migrations/20261216000300_activity_replies.sql` — comments disappear after 24 hours, owner replies (`parent_id`, `is_owner`), reaction actor names (`actor_name`), and project viewer details (`project_id`, `viewer_name`, `created_at` on `profile_views`).
 - **Edge Function:** `supabase/functions/delete-account/index.ts`. Deploy with `supabase functions deploy delete-account`. `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided by the Supabase runtime.
 - **Image uploads:** JPG, PNG, or WebP only, max 2 MB. Files are stored under `<user_id>/...` in the `avatars` and `project-images` buckets with random names.
 
@@ -77,9 +78,9 @@ The `api/` functions need Vercel (`vercel dev`) or the deployed site.
 
 Do these steps once. They use Dashboard settings and keys that are not stored in git.
 
-### 1. Apply the rate-limit migration
+### 1. Apply the database migrations
 
-Open Supabase Dashboard → SQL Editor, paste `supabase/migrations/20261216000200_rate_limits.sql`, and run it. Wait for `Success` before deploying the frontend.
+Open Supabase Dashboard → SQL Editor, paste `supabase/migrations/20261216000200_rate_limits.sql`, and run it. Then paste `supabase/migrations/20261216000300_activity_replies.sql` and run it. Wait for `Success` before deploying the frontend.
 
 ### 2. CAPTCHA on auth (Cloudflare Turnstile + Supabase)
 
