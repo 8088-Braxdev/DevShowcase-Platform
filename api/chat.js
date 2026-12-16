@@ -1,24 +1,91 @@
 // api/chat.js — Vercel Serverless Function (DevAssist)
 
+import { createHash } from "node:crypto";
+
 const ALLOWED_ORIGIN = "https://devshowcase.braxcode.com";
 const LIMITS = { perMinute: 10, perHour: 60 }; // per IP
 const MAX_MESSAGE_CHARS = 1000;
-const MAX_HISTORY_ITEMS = 6;
+const MAX_HISTORY_ITEMS = 4;
 const MAX_HISTORY_CHARS = 2000;
 const GROQ_TIMEOUT_MS = 20000;
 
-// In-memory: one serverless instance only, resets on restart
+// Optional shared limiter (Upstash Redis REST). Without it, the in-memory fallback
+// below only limits one serverless instance.
+const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
+const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
+const CHAT_DAILY_LIMIT = Number(process.env.CHAT_DAILY_LIMIT) || 0;
+const RATE_SCRIPT = `
+local m = redis.call('INCR', KEYS[1])
+if m == 1 then redis.call('EXPIRE', KEYS[1], 60) end
+local h = redis.call('INCR', KEYS[2])
+if h == 1 then redis.call('EXPIRE', KEYS[2], 3600) end
+local d = 0
+local dt = 0
+if KEYS[3] then
+  d = redis.call('INCR', KEYS[3])
+  if d == 1 then redis.call('EXPIRE', KEYS[3], 86400) end
+  dt = redis.call('TTL', KEYS[3])
+end
+return {m, redis.call('TTL', KEYS[1]), h, redis.call('TTL', KEYS[2]), d, dt}
+`;
+
+// In-memory fallback: one serverless instance only, resets on restart
 const hits = globalThis.__chatHits || (globalThis.__chatHits = new Map());
 
 function getIP(req) {
-  return (
-    req.headers["x-real-ip"] ||
-    (req.headers["x-forwarded-for"] || "").split(",")[0].trim() ||
-    "unknown"
-  );
+  // Vercel sets x-real-ip. Never trust client-supplied X-Forwarded-For here.
+  return req.headers["x-real-ip"] || "unknown";
 }
 
-function rateLimit(ip) {
+function hashKey(value) {
+  return createHash("sha256").update(String(value)).digest("hex").slice(0, 24);
+}
+
+async function redisRateLimit(ip) {
+  const now = Date.now();
+  const day = new Date(now).toISOString().slice(0, 10);
+  const keys = [
+    `chat:ip:${hashKey(ip)}:m:${Math.floor(now / 60000)}`,
+    `chat:ip:${hashKey(ip)}:h:${Math.floor(now / 3600000)}`,
+  ];
+  if (CHAT_DAILY_LIMIT > 0) keys.push(`chat:global:${day}`);
+
+  const r = await fetch(REDIS_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${REDIS_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(["EVAL", RATE_SCRIPT, String(keys.length), ...keys]),
+  });
+  if (!r.ok) throw new Error(`redis status ${r.status}`);
+  const data = await r.json();
+  const [minute, minuteTtl, hour, hourTtl, daily, dailyTtl] = data.result || [];
+
+  if (minute > LIMITS.perMinute) {
+    return { ok: false, retryAfter: Math.max(1, Number(minuteTtl) || 60) };
+  }
+  if (hour > LIMITS.perHour) {
+    return { ok: false, retryAfter: Math.max(1, Number(hourTtl) || 3600) };
+  }
+  if (CHAT_DAILY_LIMIT > 0 && daily > CHAT_DAILY_LIMIT) {
+    return { ok: false, retryAfter: Math.max(1, Number(dailyTtl) || 3600) };
+  }
+  return { ok: true };
+}
+
+async function rateLimit(ip) {
+  if (REDIS_URL && REDIS_TOKEN) {
+    try {
+      return await redisRateLimit(ip);
+    } catch (err) {
+      console.error("Redis rate limit failed, using memory fallback:", err?.message || err);
+    }
+  }
+  return memoryRateLimit(ip);
+}
+
+function memoryRateLimit(ip) {
   const now = Date.now();
   const minuteAgo = now - 60 * 1000;
   const hourAgo = now - 60 * 60 * 1000;
@@ -164,7 +231,7 @@ export default async function handler(req, res) {
     return res.status(403).json({ error: "Forbidden" });
   }
 
-  const limit = rateLimit(getIP(req));
+  const limit = await rateLimit(getIP(req));
   if (!limit.ok) {
     res.setHeader("Retry-After", String(limit.retryAfter));
     return res.status(429).json({
@@ -185,17 +252,19 @@ export default async function handler(req, res) {
     });
   }
 
-  // history: only user/assistant text, trimmed
+  // history: accept prior USER messages only. Client-supplied assistant turns
+  // let a caller forge instructions and bypass the system prompt.
   const history = (Array.isArray(body.history) ? body.history : [])
     .filter(
       (m) =>
         m &&
-        (m.role === "user" || m.role === "assistant") &&
-        typeof m.content === "string",
+        m.role === "user" &&
+        typeof m.content === "string" &&
+        m.content.trim().length > 0,
     )
     .slice(-MAX_HISTORY_ITEMS)
     .map((m) => ({
-      role: m.role,
+      role: "user",
       content: m.content.slice(0, MAX_HISTORY_CHARS),
     }));
 

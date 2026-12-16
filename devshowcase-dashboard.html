@@ -1629,6 +1629,9 @@
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+    const IMAGE_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+    const imageExtFor = (file) => IMAGE_TYPES[file?.type] || "";
+
     // ================================================
     // INIT — CHECK AUTH
     // ================================================
@@ -1666,7 +1669,7 @@
       const editPreview = document.getElementById('editAvatarPreview');
       if (editPreview) {
         if (savedAvatar) {
-          editPreview.innerHTML = `<img src="${savedAvatar}" style="width:100%;height:100%;object-fit:cover;">`;
+          editPreview.innerHTML = `<img src="${esc(savedAvatar)}" style="width:100%;height:100%;object-fit:cover;">`;
         } else {
           editPreview.textContent = initials;
         }
@@ -1740,9 +1743,10 @@ updateLocBanner();
     async function loadProjects() {
       const { data, error } = await _supabase
         .from('showcase_projects')
-        .select('*')
+        .select('id,user_id,project_name,description,category,live_link,image_url,tech_stack,wa_message,likes,fire,clap,country,country_code,created_at,updated_at')
         .eq('user_id', currentUser.id)
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(100);
 
       if (error) { showToast('Failed to load projects'); return; }
 
@@ -1883,8 +1887,8 @@ updateLocBanner();
     // IMAGE PREVIEW
     function previewImg(url) {
       const box = document.getElementById('imgPreviewBox');
-      if (url && url.startsWith('http')) {
-        box.innerHTML = `<img src="${url}" onerror="this.parentElement.innerHTML='<i class=\\'fa-solid fa-image\\' style=\\'font-size:1.5rem;\\'></i><span>Invalid image URL</span>'">`;
+      if (url && /^https?:\/\//i.test(url)) {
+        box.innerHTML = `<img src="${esc(url)}" onerror="this.parentElement.innerHTML='<i class=\\'fa-solid fa-image\\' style=\\'font-size:1.5rem;\\'></i><span>Invalid image URL</span>'">`;
       } else {
         box.innerHTML = `<i class="fa-solid fa-image" style="font-size:1.5rem;"></i><span>Paste image URL below</span>`;
       }
@@ -1894,24 +1898,32 @@ updateLocBanner();
       const file = input.files[0];
       if (!file) return;
 
+      const ext = imageExtFor(file);
+      if (!ext) {
+        showToast('Only JPG, PNG, or WebP images are allowed', 'warning');
+        input.value = '';
+        return;
+      }
       if (file.size > 2 * 1024 * 1024) {
-
-        showToast('Image too large — max 2MB', 'warning'); return;
+        showToast('Image too large — max 2MB', 'warning');
+        input.value = '';
+        return;
       }
 
       const box = document.getElementById('imgPreviewBox');
       box.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="font-size:1.5rem;"></i><span>Uploading...</span>';
 
-      const ext = file.name.split('.').pop();
-      const fileName = `${currentUser.id}_${Date.now()}.${ext}`;
+      const fileName = `${currentUser.id}/${crypto.randomUUID()}.${ext}`;
 
-      const { data, error } = await _supabase.storage
+      const { error } = await _supabase.storage
         .from('project-images')
-        .upload(fileName, file, { upsert: true });
+        .upload(fileName, file, { upsert: false, contentType: file.type });
 
       if (error) {
-        showToast('Upload failed: ' + error.message, 'error');
+        console.error('Project image upload failed:', error.message);
+        showToast('Upload failed. Check the file type and size.', 'error');
         box.innerHTML = '<i class="fa-solid fa-cloud-arrow-up" style="font-size:1.5rem;"></i><span>Click to upload image</span>';
+        input.value = '';
         return;
       }
 
@@ -1919,8 +1931,9 @@ updateLocBanner();
         .from('project-images')
         .getPublicUrl(fileName);
 
-      document.getElementById('imgUrlInput').value = urlData.publicUrl;
-      box.innerHTML = `<img src="${urlData.publicUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;">`;
+      const publicUrl = urlData?.publicUrl || '';
+      document.getElementById('imgUrlInput').value = publicUrl;
+      box.innerHTML = `<img src="${esc(publicUrl)}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;">`;
       showToast('Image uploaded!', 'success');
     }
 
@@ -1938,6 +1951,12 @@ updateLocBanner();
 
       if (!name || !desc || !category || !image) {
         showToast('Fill all required fields!', 'warning'); return;
+      }
+      if (name.length > 120 || desc.length > 2000 || tech.length > 300 || waMsg.length > 500) {
+        showToast('Some fields are too long. Shorten them and try again.', 'warning'); return;
+      }
+      if (!/^https?:\/\//i.test(image) || (link && !/^https?:\/\//i.test(link))) {
+        showToast('Links must start with http:// or https://', 'warning'); return;
       }
 
       btn.disabled = true;
@@ -1976,7 +1995,6 @@ updateLocBanner();
             image_url: image,
             tech_stack: tech,
             wa_message: waMsg,
-            likes: 0, fire: 0, clap: 0,
             country: meta.country || '',
             country_code: meta.country_code || '',
             dev_bio: (meta.bio || '').slice(0, 300),
@@ -1992,7 +2010,8 @@ updateLocBanner();
         : '<i class="fa-solid fa-rocket"></i> Publish Project';
 
       if (error) {
-        showToast(error.message || 'Failed!', 'error');
+        console.error('Project save failed:', error.message);
+        showToast('Could not save project. Check your inputs and try again.', 'error');
         return;
       }
 
@@ -2076,7 +2095,6 @@ updateLocBanner();
       const currentMeta = currentUser.user_metadata || {};
 
       const updates = {
-        ...currentMeta,
         full_name: fullName,
         role: role,
         whatsapp: document.getElementById('pWhatsapp').value.trim(),
@@ -2085,11 +2103,15 @@ updateLocBanner();
         website: document.getElementById('pWebsite').value.trim(),
         bio: document.getElementById('pBio').value.trim(),
         skills: document.getElementById('pSkills').value.trim(),
-        avatar_initials: fullName.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)
+        avatar_initials: fullName.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2),
+        avatar_url: currentMeta.avatar_url || '',
+        location: currentMeta.location || '',
+        country: currentMeta.country || '',
+        country_code: currentMeta.country_code || ''
       };
 
       const { error } = await _supabase.auth.updateUser({ data: updates });
-      if (error) { showToast('Failed to save', 'error'); return; }
+      if (error) { console.error('Profile save failed:', error.message); showToast('Failed to save', 'error'); return; }
 
    currentUser.user_metadata = updates;   document.getElementById('profileName').textContent = fullName;
       document.getElementById('profileRole').textContent = role;
@@ -2129,21 +2151,31 @@ updateLocBanner();
       const file = input.files[0];
       if (!file) return;
 
+      const ext = imageExtFor(file);
+      if (!ext) {
+        showToast('Only JPG, PNG, or WebP images are allowed', 'warning');
+        input.value = '';
+        return;
+      }
       if (file.size > 2 * 1024 * 1024) {
-        showToast('Image too large — max 2MB', 'warning'); return;
+        showToast('Image too large — max 2MB', 'warning');
+        input.value = '';
+        return;
       }
 
       showToast('Uploading avatar...', 'loading');
 
-      const ext = file.name.split('.').pop();
-      const fileName = `avatar_${currentUser.id}.${ext}`;
+      const fileName = `${currentUser.id}/avatar_${crypto.randomUUID()}.${ext}`;
 
       const { error: uploadError } = await _supabase.storage
         .from('avatars')
-        .upload(fileName, file, { upsert: true });
+        .upload(fileName, file, { upsert: false, contentType: file.type });
 
       if (uploadError) {
-        showToast('Upload failed: ' + uploadError.message, 'error'); return;
+        console.error('Avatar upload failed:', uploadError.message);
+        showToast('Upload failed. Check the file type and size.', 'error');
+        input.value = '';
+        return;
       }
 
       const { data: urlData } = _supabase.storage
@@ -2163,12 +2195,13 @@ await _supabase.from('showcase_projects')
   .update({ dev_avatar_url: avatarUrl })
   .eq('user_id', currentUser.id);
       // Update everywhere
-      const avatarImg = `<img src="${avatarUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+      const safeAvatarUrl = esc(avatarUrl);
+      const avatarImg = `<img src="${safeAvatarUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
 
 
       const editPreview = document.getElementById('editAvatarPreview');
       if (editPreview) {
-        editPreview.innerHTML = `<img src="${avatarUrl}" style="width:100%;height:100%;object-fit:cover;">`;
+        editPreview.innerHTML = `<img src="${safeAvatarUrl}" style="width:100%;height:100%;object-fit:cover;">`;
       }
 
       document.getElementById('profileAvatar').innerHTML = avatarImg + `
@@ -2176,7 +2209,7 @@ await _supabase.from('showcase_projects')
       <i class="fa-solid fa-camera" style="color:#fff;"></i>
     </div>`;
 
-      document.getElementById('sidebarAvatar').innerHTML = `<img src="${avatarUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+      document.getElementById('sidebarAvatar').innerHTML = `<img src="${safeAvatarUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
 
       currentUser.user_metadata.avatar_url = avatarUrl;
       showToast('Avatar updated!', 'success')
@@ -2188,7 +2221,7 @@ await _supabase.from('showcase_projects')
     async function loadNotifications() {
       const { data } = await _supabase
         .from('notifications')
-        .select('*')
+        .select('id,type,message,is_read,created_at')
         .eq('user_id', currentUser.id)
         .order('created_at', { ascending: false })
         .limit(20);
@@ -2250,7 +2283,8 @@ const safeMsg = esc(n.message)
       await _supabase
         .from('notifications')
         .update({ is_read: true })
-        .eq('id', id);
+        .eq('id', id)
+        .eq('user_id', currentUser.id);
       const el = document.querySelector(`[data-notif-id="${id}"]`);
       if (el) el.style.opacity = '0.4';
       setTimeout(() => loadNotifications(), 400)
@@ -2301,6 +2335,7 @@ const safeMsg = esc(n.message)
       if (!confirm('This permanently deletes your account and data within 30 days. Continue?')) return;
 
       const { data: { session } } = await _supabase.auth.getSession();
+      if (!session) { showToast('Please sign in again', 'error'); return; }
       const res = await fetch(`${SUPABASE_URL}/functions/v1/delete-account`, {
         method: 'POST',
         headers: {
@@ -2339,7 +2374,8 @@ const safeMsg = esc(n.message)
         default: '<i class="fa-solid fa-circle-info" style="color:var(--a1);"></i>'
       };
       const t = document.getElementById('toast');
-      t.innerHTML = (icons[type] || icons.default) + ' ' + msg;
+      t.innerHTML = (icons[type] || icons.default);
+      t.append(' ', String(msg ?? ''));
       t.classList.add('show');
       setTimeout(() => t.classList.remove('show'), 3000);
     }
@@ -2378,13 +2414,21 @@ function hideLocBanner() {
 }
 
 async function saveLocation(loc) {
+  const meta = currentUser.user_metadata || {};
   const updates = {
-    ...(currentUser.user_metadata || {}),
+    full_name: meta.full_name || '',
+    role: meta.role || '',
+    whatsapp: meta.whatsapp || '',
+    github: meta.github || '',
+    linkedin: meta.linkedin || '',
+    website: meta.website || '',
+    bio: meta.bio || '',
+    skills: meta.skills || '',
+    avatar_initials: meta.avatar_initials || '',
+    avatar_url: meta.avatar_url || '',
     location: [loc.city, loc.country].filter(Boolean).join(', '),
     country: loc.country,
-    country_code: loc.countryCode,
-    latitude: loc.latitude ?? null,
-    longitude: loc.longitude ?? null
+    country_code: loc.countryCode
   };
 
   const { data, error } = await _supabase.auth.updateUser({ data: updates });
@@ -2431,7 +2475,7 @@ async function detectMyLocation() {
 
     await saveLocation({
       city: address.city || address.town || address.village || '',
-      country, countryCode: code, latitude, longitude
+      country, countryCode: code
     });
   } catch (err) {
     showToast('Could not get your location. Pick your country from the list.', 'warning');
@@ -2444,7 +2488,7 @@ async function detectMyLocation() {
 async function saveManualCountry(code) {
   if (!code) return;
   const country = (regionNames && regionNames.of(code)) || code;
-  await saveLocation({ city: '', country, countryCode: code, latitude: null, longitude: null });
+  await saveLocation({ city: '', country, countryCode: code });
 }
     init();
   </script>

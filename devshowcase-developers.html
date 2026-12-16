@@ -721,15 +721,24 @@
     }
 
     async function load() {
-      const { data, error } = await _supabase.from("showcase_projects")
-        .select("user_id,dev_name,dev_role,dev_bio,dev_whatsapp,dev_avatar_url,country,country_code,image_url,tech_stack,likes,fire,clap,created_at,updated_at")
-        .order("created_at", { ascending: false });
+      const COLUMNS = "user_id,dev_name,dev_role,dev_bio,dev_whatsapp,dev_avatar_url,country,country_code,image_url,tech_stack,likes,fire,clap,created_at,updated_at";
+      let rows = [];
+      let error = null;
+      for (let from = 0; from < 5000; from += 500) {
+        const res = await _supabase.from("showcase_projects")
+          .select(COLUMNS)
+          .order("created_at", { ascending: false })
+          .range(from, from + 499);
+        if (res.error) { error = res.error; break; }
+        rows = rows.concat(res.data || []);
+        if (!res.data || res.data.length < 500) break;
+      }
       if (error) {
         $("summary").textContent = "Could not load developers";
         $("grid").innerHTML = `<div class="state"><i class="fa-solid fa-triangle-exclamation"></i>Failed to load developers.<br>Check your internet connection and try again.</div>`;
         return;
       }
-      devs = buildDevs(data || []);
+      devs = buildDevs(rows);
       fillSelect("role", devs.map((d) => d.role));
       fillSelect("country", devs.map((d) => d.country));
       apply();

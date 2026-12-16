@@ -1150,9 +1150,10 @@
 
       const { data: projects, error } = await _supabase
         .from("showcase_projects")
-        .select("*")
+        .select("id,user_id,dev_name,dev_role,dev_whatsapp,country,created_at,dev_avatar_url,dev_bio,dev_github,dev_website,project_name,description,category,image_url,tech_stack,likes,fire,clap")
         .eq("user_id", devParam)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(100);
 
       if (error || !projects || projects.length === 0) {
         showNotFound();
